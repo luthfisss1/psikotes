@@ -1971,6 +1971,30 @@
       };
     }
 
+    function buildInterviewFocus() {
+      const dimScores = computeDimensionScores();
+      const sortedDims = Object.values(DIMENSIONS).sort((a, b) => dimScores[a.id] - dimScores[b.id]);
+      const lowDim = sortedDims[0];
+      const ms = computeMathStats();
+      const sortedCats = Object.values(MATH_CATEGORIES).sort((a, b) =>
+        (ms.byCat[a.id].correct / ms.byCat[a.id].total) - (ms.byCat[b.id].correct / ms.byCat[b.id].total)
+      );
+      const lowCat = sortedCats[0];
+      const eppsSt = computeEppsStats();
+      const domPct = Math.round((eppsSt.counts.DOM / EPPS_NEEDS.DOM.maxScore) * 100);
+      const points = [
+        `Gali pengalaman nyata kandidat pada aspek ${lowDim.name} (skor terendah Sesi 1: ${dimScores[lowDim.id]}/${MAX_PER_DIM}).`,
+        `Verifikasi ketelitian kandidat pada materi ${lowCat.name} (akurasi terendah Sesi 2: ${ms.byCat[lowCat.id].correct}/${ms.byCat[lowCat.id].total}).`,
+        domPct >= 60
+          ? `Kandidat memiliki dorongan Leadership/DOM cukup kuat (${domPct}%); pastikan kecocokannya dengan struktur arahan tim.`
+          : `Dorongan Leadership/DOM tergolong rendah-sedang (${domPct}%); gali kesiapan kandidat mengambil inisiatif saat situasi ramai.`
+      ];
+      if (state.violations.length > 0) {
+        points.push(`Konfirmasi alasan keluar layar sebanyak ${state.violations.length}x selama tes dan tinjau rekaman video di Google Drive.`);
+      }
+      return points;
+    }
+
     function buildFullEmailReport() {
       const dimScores = computeDimensionScores();
       const s1Total = Object.values(dimScores).reduce((a, b) => a + b, 0);
@@ -1978,7 +2002,11 @@
       const s1Grade = getCharacterGrade(s1Total);
       const ms = computeMathStats();
       const mGrade = getMathGrade(ms.score);
+      const eppsSt = computeEppsStats();
       const avg = Math.round((s1Scale100 + ms.score) / 2);
+      const conc = buildConclusions();
+      const focusPoints = buildInterviewFocus();
+      const violationLogs = state.activityLogs.filter((i) => i.type === 'violation');
       const dateStr = new Date().toLocaleDateString('id-ID', {
         day: 'numeric',
         month: 'long',
@@ -1986,49 +2014,76 @@
       });
 
       const lines = [
-        'LAPORAN HASIL PSIKOTES STAFF & REKAM AKTIVITAS',
-        '==================================================',
-        `Tanggal : ${dateStr}`,
-        `Peserta : ${state.participantName}`,
-        `Posisi  : ${state.participantRole}`,
-        `Rata-Rata Gabungan : ${avg} / 100`,
+        '========================================================',
+        'LAPORAN HASIL PSIKOTES STAFF TERPADU (3 SESI)',
+        '========================================================',
+        `Tanggal            : ${dateStr}`,
+        `Nama Peserta       : ${state.participantName}`,
+        `Posisi Dilamar     : ${state.participantRole}`,
+        `Rata-Rata Nilai    : ${avg} / 100`,
+        `Rekomendasi Akhir  : ${conc.recLabel}`,
         '',
-        '--- SESI 1: PSIKOTES KARAKTER (30 SOAL) ---',
-        `Skor Total : ${s1Total} / ${MAX_TOTAL_SCORE} (Skala 100: ${s1Scale100})`,
-        `Predikat   : ${s1Grade.label}`,
-        `Durasi     : ${formatDuration(state.karakter.endTimeMs - state.karakter.startTimeMs)}`,
-        ...Object.values(DIMENSIONS).map((d) => `  - ${d.name}: ${dimScores[d.id]} / ${MAX_PER_DIM}`),
+        '[ KESIMPULAN KESELURUHAN ]',
+        conc.overallText,
         '',
-        '--- SESI 2: TES HITUNGAN MEDIUM (20 SOAL) ---',
-        `Skor Total : ${ms.score} / 100 (Benar: ${ms.correct}, Salah: ${ms.wrong}, Kosong: ${ms.empty})`,
-        `Predikat   : ${mGrade.label}`,
-        `Durasi     : ${formatDuration(state.hitungan.endTimeMs - state.hitungan.startTimeMs)}`,
+        '[ RINGKASAN SKOR 3 SESI ]',
+        `1. Sesi 1 Karakter : ${s1Scale100}/100 (${s1Total}/${MAX_TOTAL_SCORE} poin • ${s1Grade.label})`,
+        ...Object.values(DIMENSIONS).map((d) => `   • ${d.name}: ${dimScores[d.id]}/${MAX_PER_DIM} (${Math.round((dimScores[d.id] / MAX_PER_DIM) * 100)}%)`),
+        `   Kesimpulan: ${conc.s1Conclusion}`,
+        '',
+        `2. Sesi 2 Hitungan : ${ms.score}/100 (Benar ${ms.correct}, Salah ${ms.wrong}, Kosong ${ms.empty} • ${mGrade.label})`,
         ...Object.values(MATH_CATEGORIES).map((c) => {
           const st = ms.byCat[c.id];
-          return `  - ${c.name}: ${st.correct} / ${st.total} benar`;
+          return `   • ${c.name}: ${st.correct}/${st.total} benar (${Math.round((st.correct / st.total) * 100)}%)`;
         }),
+        `   Kesimpulan: ${conc.s2Conclusion}`,
         '',
-        '--- SESI 3: EPPS (30 SOAL PREFERENSI PRIBADI) ---',
-        `Dominan    : ${computeEppsStats().top1.name} & ${computeEppsStats().top2.name}`,
-        `Durasi     : ${formatDuration(state.epps.endTimeMs - state.epps.startTimeMs)}`,
-        ...Object.values(EPPS_NEEDS).map((n) => `  - ${n.name}: ${computeEppsStats().counts[n.id]} / ${n.maxScore} (${Math.round((computeEppsStats().counts[n.id] / n.maxScore) * 100)}%)`),
+        `3. Sesi 3 EPPS     : Dominan ${eppsSt.top1.short} & ${eppsSt.top2.short} (Leadership/DOM: ${eppsSt.counts.DOM}/${EPPS_NEEDS.DOM.maxScore})`,
+        ...Object.values(EPPS_NEEDS).map((n) => `   • ${n.name}: ${eppsSt.counts[n.id]}/${n.maxScore} (${Math.round((eppsSt.counts[n.id] / n.maxScore) * 100)}%)`),
+        `   Kesimpulan: ${conc.s3Conclusion}`,
         '',
+        '[ FOKUS PENDALAMAN WAWANCARA ]',
+        ...focusPoints.map((p, i) => `${i + 1}. ${p}`),
         '',
-        '--- KESIMPULAN TIAP SESI & KESELURUHAN ---',
-        `Rekomendasi Akhir : ${buildConclusions().recLabel}`,
-        `Kesimpulan Keseluruhan : ${buildConclusions().overallText}`,
-        `Kesimpulan Sesi 1 (Karakter) : ${buildConclusions().s1Conclusion}`,
-        `Kesimpulan Sesi 2 (Hitungan) : ${buildConclusions().s2Conclusion}`,
-        `Kesimpulan Sesi 3 (EPPS)     : ${buildConclusions().s3Conclusion}`,
+        '[ PENGAWASAN & PELANGGARAN ]',
+        `Status Kamera      : ${state.camera.statusNote}`,
+        `Total Pelanggaran  : ${violationLogs.length}x`,
+        ...(violationLogs.length === 0
+          ? ['Log Pelanggaran    : Tidak ada pelanggaran tercatat (Fokus Penuh).']
+          : violationLogs.map((v, idx) => `   ${idx + 1}. [${v.time}] [${v.session}] ${v.message}`)),
         '',
-        '--- RINGKASAN PENGAWASAN ---',
-        `Status Kamera : ${state.camera.statusNote}`,
-        `Pelanggaran Keluar Layar : ${state.violations.length}x`,
-        `Total Log Aktivitas : ${state.activityLogs.length} kejadian (rincian lengkap terdapat pada lampiran PDF)`,
-        '',
-        'Laporan PDF lengkap terlampir otomatis pada email ini.'
+        'Catatan: Laporan visual lengkap (grafik radar, grafik batang, progress bar, dan rincian skor) terlampir dalam file PDF.'
       ];
       return lines.join('\n');
+    }
+
+    function renderOffscreenChartPng(config, width = 540, height = 340) {
+      if (typeof Chart === 'undefined') return null;
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      canvas.style.position = 'fixed';
+      canvas.style.left = '-9999px';
+      canvas.style.top = '0';
+      document.body.appendChild(canvas);
+      try {
+        const ctx = canvas.getContext('2d');
+        const chart = new Chart(ctx, {
+          ...config,
+          options: {
+            ...(config.options || {}),
+            responsive: false,
+            animation: false
+          }
+        });
+        const imgData = canvas.toDataURL('image/png', 1.0);
+        chart.destroy();
+        document.body.removeChild(canvas);
+        return imgData;
+      } catch (e) {
+        if (canvas.parentNode) document.body.removeChild(canvas);
+        return null;
+      }
     }
 
     function generateCombinedPdfReport() {
@@ -2039,40 +2094,9 @@
       const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
       const pageW = doc.internal.pageSize.getWidth();
       const pageH = doc.internal.pageSize.getHeight();
-      const margin = 15;
+      const margin = 14;
       const maxW = pageW - margin * 2;
-      let y = 18;
-
-      const checkPage = (needed = 8) => {
-        if (y + needed > pageH - 15) {
-          doc.addPage();
-          y = 18;
-        }
-      };
-
-      const addHeading = (title) => {
-        checkPage(12);
-        doc.setFillColor(241, 245, 249);
-        doc.rect(margin, y - 4.5, maxW, 7.5, 'F');
-        doc.setFont('helvetica', 'bold');
-        doc.setFontSize(10.5);
-        doc.setTextColor(30, 41, 59);
-        doc.text(title, margin + 2, y + 0.5);
-        y += 8;
-      };
-
-      const addLine = (text, opts = {}) => {
-        doc.setFont('helvetica', opts.bold ? 'bold' : 'normal');
-        doc.setFontSize(opts.size || 9.2);
-        const rgb = opts.color || [51, 65, 85];
-        doc.setTextColor(rgb[0], rgb[1], rgb[2]);
-        const wrapped = doc.splitTextToSize(String(text), maxW - (opts.indent || 0));
-        wrapped.forEach((line) => {
-          checkPage(5.5);
-          doc.text(line, margin + (opts.indent || 0), y);
-          y += opts.lineHeight || 4.8;
-        });
-      };
+      let y = 16;
 
       const dimScores = computeDimensionScores();
       const s1Total = Object.values(dimScores).reduce((a, b) => a + b, 0);
@@ -2080,109 +2104,412 @@
       const s1Grade = getCharacterGrade(s1Total);
       const ms = computeMathStats();
       const mGrade = getMathGrade(ms.score);
+      const eppsSt = computeEppsStats();
       const avg = Math.round((s1Scale100 + ms.score) / 2);
+      const conc = buildConclusions();
+      const focusPoints = buildInterviewFocus();
+      const violationLogs = state.activityLogs.filter((i) => i.type === 'violation');
       const dateStr = new Date().toLocaleDateString('id-ID', {
         day: 'numeric',
         month: 'long',
         year: 'numeric'
       });
 
-      // Header Banner
-      doc.setFillColor(55, 48, 163);
-      doc.rect(0, 0, pageW, 28, 'F');
+      const checkPage = (needed = 12) => {
+        if (y + needed > pageH - 16) {
+          doc.addPage();
+          y = 16;
+        }
+      };
+
+      const drawSectionHeader = (numTitle, accentRgb = [55, 48, 163]) => {
+        checkPage(14);
+        doc.setFillColor(241, 245, 249);
+        doc.roundedRect(margin, y, maxW, 8, 1.5, 1.5, 'F');
+        doc.setFillColor(accentRgb[0], accentRgb[1], accentRgb[2]);
+        doc.rect(margin, y, 2.5, 8, 'F');
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(10);
+        doc.setTextColor(15, 23, 42);
+        doc.text(numTitle, margin + 5, y + 5.3);
+        y += 11;
+      };
+
+      const drawProgressRow = (label, rightText, pct, barRgb, startX, width, rowY) => {
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(8.2);
+        doc.setTextColor(30, 41, 59);
+        doc.text(label, startX, rowY);
+        doc.setFont('helvetica', 'bold');
+        doc.setTextColor(71, 85, 105);
+        doc.text(rightText, startX + width, rowY, { align: 'right' });
+
+        const barY = rowY + 1.8;
+        doc.setFillColor(226, 232, 240);
+        doc.roundedRect(startX, barY, width, 2.8, 1.2, 1.2, 'F');
+        const fillW = Math.max(0, Math.min(width, (width * pct) / 100));
+        if (fillW > 0) {
+          doc.setFillColor(barRgb[0], barRgb[1], barRgb[2]);
+          doc.roundedRect(startX, barY, Math.max(fillW, 2.5), 2.8, 1.2, 1.2, 'F');
+        }
+        return rowY + 8.5;
+      };
+
+      const drawCalloutBox = (title, bodyText, bgRgb, borderRgb, titleRgb) => {
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(8.4);
+        const wrapped = doc.splitTextToSize(bodyText, maxW - 8);
+        const boxH = 8 + wrapped.length * 4.2 + 3;
+        checkPage(boxH + 3);
+        doc.setFillColor(bgRgb[0], bgRgb[1], bgRgb[2]);
+        doc.setDrawColor(borderRgb[0], borderRgb[1], borderRgb[2]);
+        doc.setLineWidth(0.35);
+        doc.roundedRect(margin, y, maxW, boxH, 2, 2, 'FD');
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(8.6);
+        doc.setTextColor(titleRgb[0], titleRgb[1], titleRgb[2]);
+        doc.text(title, margin + 4, y + 5.5);
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(8.3);
+        doc.setTextColor(51, 65, 85);
+        wrapped.forEach((line, idx) => {
+          doc.text(line, margin + 4, y + 10.2 + idx * 4.2);
+        });
+        y += boxH + 4;
+      };
+
+      // ==================== PAGE 1: HEADER + KPI + OVERALL + SESI 1 ====================
+      doc.setFillColor(49, 46, 129);
+      doc.rect(0, 0, pageW, 30, 'F');
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(14);
       doc.setTextColor(255, 255, 255);
-      doc.text('LAPORAN HASIL PSIKOTES STAFF & REKAM AKTIVITAS', margin, 13);
+      doc.text('LAPORAN EVALUASI PSIKOTES STAFF TERPADU', margin, 12.5);
       doc.setFont('helvetica', 'normal');
-      doc.setFontSize(9.5);
+      doc.setFontSize(9.2);
       doc.setTextColor(224, 231, 255);
-      doc.text(`Tanggal: ${dateStr}  |  Peserta: ${state.participantName}  |  Posisi: ${state.participantRole}`, margin, 21);
+      doc.text(`Peserta: ${state.participantName}   |   Posisi: ${state.participantRole}   |   Tanggal: ${dateStr}`, margin, 19.5);
+      doc.setFontSize(8.3);
+      doc.text(`Pengawasan: ${state.camera.statusNote}   |   Pelanggaran Keluar Layar: ${violationLogs.length}x`, margin, 25.2);
       y = 36;
 
-      const conc = buildConclusions();
+      // 4 KPI Cards Row
+      const gap = 3;
+      const cardW = (maxW - gap * 3) / 4;
+      const cardH = 22;
+      const kpis = [
+        {
+          title: 'SESI 1: KARAKTER',
+          val: `${s1Scale100} / 100`,
+          sub: `${s1Total}/${MAX_TOTAL_SCORE} • ${formatDuration(state.karakter.endTimeMs - state.karakter.startTimeMs)}`,
+          bg: [238, 242, 255], border: [199, 210, 254], titleC: [67, 56, 202], valC: [15, 23, 42]
+        },
+        {
+          title: 'SESI 2: HITUNGAN',
+          val: `${ms.score} / 100`,
+          sub: `${ms.correct}/20 benar • ${formatDuration(state.hitungan.endTimeMs - state.hitungan.startTimeMs)}`,
+          bg: [236, 253, 245], border: [167, 243, 208], titleC: [4, 120, 87], valC: [15, 23, 42]
+        },
+        {
+          title: 'SESI 3: EPPS',
+          val: `${eppsSt.top1.id} & ${eppsSt.top2.id}`,
+          sub: `Leadership: ${eppsSt.counts.DOM}/${EPPS_NEEDS.DOM.maxScore}`,
+          bg: [250, 245, 255], border: [233, 213, 255], titleC: [126, 34, 206], valC: [15, 23, 42]
+        },
+        {
+          title: 'RATA-RATA TES',
+          val: `${avg} / 100`,
+          sub: 'Gabungan Sesi 1 & 2',
+          bg: [15, 23, 42], border: [15, 23, 42], titleC: [203, 213, 225], valC: [255, 255, 255]
+        }
+      ];
 
-      // Ringkasan Gabungan & Kesimpulan Keseluruhan
-      addHeading('1. RINGKASAN NILAI GABUNGAN & KESIMPULAN KESELURUHAN');
-      addLine(`Rata-Rata Nilai Gabungan : ${avg} / 100  |  Rekomendasi: ${conc.recLabel}`, { bold: true, size: 10.2, color: [15, 23, 42] });
-      addLine(`Sesi 1 (Karakter)  : ${s1Total} / ${MAX_TOTAL_SCORE} poin (Skala 100: ${s1Scale100}) — ${s1Grade.label}`);
-      addLine(`Sesi 2 (Hitungan)  : ${ms.score} / 100 (Benar: ${ms.correct}, Salah: ${ms.wrong}, Kosong: ${ms.empty}) — ${mGrade.label}`);
-      addLine(`Sesi 3 (EPPS)      : Dominan ${computeEppsStats().top1.short} & ${computeEppsStats().top2.short} (Leadership/DOM: ${computeEppsStats().counts.DOM}/${EPPS_NEEDS.DOM.maxScore})`);
-      addLine(`Status Pengawasan  : ${state.camera.statusNote} | Pelanggaran Keluar Layar: ${state.violations.length}x`);
-      y += 1.5;
-      addLine('Kesimpulan Keseluruhan:', { bold: true, size: 9.3, color: [30, 41, 59] });
-      addLine(conc.overallText, { size: 9, indent: 2 });
-      y += 3;
+      kpis.forEach((k, i) => {
+        const cx = margin + i * (cardW + gap);
+        doc.setFillColor(k.bg[0], k.bg[1], k.bg[2]);
+        doc.setDrawColor(k.border[0], k.border[1], k.border[2]);
+        doc.setLineWidth(0.35);
+        doc.roundedRect(cx, y, cardW, cardH, 2, 2, 'FD');
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(7);
+        doc.setTextColor(k.titleC[0], k.titleC[1], k.titleC[2]);
+        doc.text(k.title, cx + 3, y + 5.5);
+        doc.setFontSize(13);
+        doc.setTextColor(k.valC[0], k.valC[1], k.valC[2]);
+        doc.text(k.val, cx + 3, y + 13.5);
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(7);
+        doc.setTextColor(k.titleC[0], k.titleC[1], k.titleC[2]);
+        doc.text(k.sub, cx + 3, y + 18.8);
+      });
+      y += cardH + 5;
 
-      // Sesi 1 Karakter
-      addHeading('2. DETAIL SESI 1: PSIKOTES KARAKTER (30 SOAL)');
-      addLine(`Durasi Pengerjaan: ${formatDuration(state.karakter.endTimeMs - state.karakter.startTimeMs)}`, { bold: true });
-      Object.values(DIMENSIONS).forEach((d) => {
+      // Overall Recommendation & Conclusion Box
+      const isGood = conc.recLabel.includes('Sangat');
+      const isMid = conc.recLabel.includes('Catatan');
+      drawCalloutBox(
+        `REKOMENDASI AKHIR: ${conc.recLabel.toUpperCase()}`,
+        conc.overallText,
+        isGood ? [236, 253, 245] : isMid ? [239, 246, 255] : [255, 241, 242],
+        isGood ? [167, 243, 208] : isMid ? [191, 219, 254] : [254, 205, 211],
+        isGood ? [4, 120, 87] : isMid ? [29, 78, 216] : [190, 18, 60]
+      );
+
+      // Interview Focus Box
+      drawCalloutBox(
+        'FOKUS PENDALAMAN WAWANCARA (UNTUK PENGAWAS / HR)',
+        focusPoints.map((p, idx) => `${idx + 1}. ${p}`).join('  '),
+        [248, 250, 252],
+        [226, 232, 240],
+        [30, 41, 59]
+      );
+
+      // ==================== BAGIAN 1: SESI 1 KARAKTER ====================
+      drawSectionHeader(`1. ANALISIS SESI 1 — PSIKOTES KARAKTER STAFF (${s1Total}/${MAX_TOTAL_SCORE} • ${s1Grade.label})`, [79, 70, 229]);
+
+      const radarPng = renderOffscreenChartPng({
+        type: 'radar',
+        data: {
+          labels: ['Integritas', 'Inisiatif', 'Kerja Sama', 'Emosi', 'Disiplin'],
+          datasets: [{
+            data: Object.values(DIMENSIONS).map((d) => dimScores[d.id]),
+            fill: true,
+            backgroundColor: 'rgba(79, 70, 229, 0.22)',
+            borderColor: '#4f46e5',
+            pointBackgroundColor: '#4f46e5',
+            borderWidth: 2.5
+          }]
+        },
+        options: {
+          layout: { padding: 18 },
+          scales: {
+            r: {
+              min: 0,
+              max: MAX_PER_DIM,
+              ticks: { stepSize: 6, backdropColor: 'transparent', color: '#64748b', font: { size: 11 } },
+              pointLabels: { color: '#0f172a', font: { size: 13, weight: 'bold' } },
+              grid: { color: '#cbd5e1' },
+              angleLines: { color: '#cbd5e1' }
+            }
+          },
+          plugins: { legend: { display: false } }
+        }
+      }, 480, 360);
+
+      checkPage(58);
+      const s1RowStartY = y;
+      const chartBoxW = 72;
+      const barsStartX = margin + chartBoxW + 6;
+      const barsW = maxW - chartBoxW - 6;
+
+      if (radarPng) {
+        doc.setDrawColor(226, 232, 240);
+        doc.roundedRect(margin, s1RowStartY, chartBoxW, 54, 2, 2, 'S');
+        doc.addImage(radarPng, 'PNG', margin + 1, s1RowStartY + 1, chartBoxW - 2, 52);
+      }
+
+      const dimColors = [
+        [79, 70, 229],
+        [37, 99, 235],
+        [5, 150, 105],
+        [217, 119, 6],
+        [147, 51, 234]
+      ];
+      let barY = s1RowStartY + 4.5;
+      Object.values(DIMENSIONS).forEach((d, idx) => {
         const sc = dimScores[d.id];
         const pct = Math.round((sc / MAX_PER_DIM) * 100);
-        addLine(`• ${d.name}: ${sc} / ${MAX_PER_DIM} (${pct}%)`, { indent: 2 });
+        barY = drawProgressRow(d.name, `${sc}/${MAX_PER_DIM} (${pct}%)`, pct, dimColors[idx], barsStartX, barsW, barY);
       });
-      y += 2;
-      addLine('Rekap Nilai Per Soal (1–30):', { bold: true });
-      const s1Compact = QUESTIONS.map((q) => {
-        const idx = state.karakter.answers[q.id];
-        const pts = idx !== undefined && q.options[idx] ? q.options[idx].score : 0;
-        return `S${q.id}:${pts}/4`;
-      }).join('   ');
-      addLine(s1Compact, { size: 8.5, indent: 2 });
-      y += 1.5;
-      addLine('Kesimpulan Sesi 1 (Karakter):', { bold: true, size: 9.2, color: [30, 41, 59] });
-      addLine(conc.s1Conclusion, { size: 8.8, indent: 2 });
-      y += 3;
 
-      // Sesi 2 Hitungan
-      addHeading('3. DETAIL SESI 2: TES HITUNGAN MEDIUM (20 SOAL)');
-      addLine(`Durasi Pengerjaan: ${formatDuration(state.hitungan.endTimeMs - state.hitungan.startTimeMs)}`, { bold: true });
-      Object.values(MATH_CATEGORIES).forEach((c) => {
+      y = Math.max(s1RowStartY + 57, barY + 2);
+
+      drawCalloutBox('Kesimpulan Sesi 1 (Karakter):', conc.s1Conclusion, [238, 242, 255], [199, 210, 254], [67, 56, 202]);
+
+      // Compact S1 Per-Question Matrix (30 items in 10 cols x 3 rows)
+      checkPage(22);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(8);
+      doc.setTextColor(71, 85, 105);
+      doc.text('Rekap Nilai Per Soal Sesi 1 (Skala 1–4):', margin, y);
+      y += 3;
+      const s1ColW = maxW / 10;
+      for (let r = 0; r < 3; r++) {
+        for (let c = 0; c < 10; c++) {
+          const qIdx = r * 10 + c;
+          const q = QUESTIONS[qIdx];
+          const ansIdx = state.karakter.answers[q.id];
+          const pts = ansIdx !== undefined && q.options[ansIdx] ? q.options[ansIdx].score : 0;
+          const cx = margin + c * s1ColW;
+          const cy = y + r * 5.8;
+          doc.setFillColor(pts >= 3 ? 236 : pts === 2 ? 254 : 255, pts >= 3 ? 253 : pts === 2 ? 243 : 241, pts >= 3 ? 245 : pts === 2 ? 199 : 242);
+          doc.setDrawColor(226, 232, 240);
+          doc.rect(cx, cy, s1ColW - 0.8, 5, 'FD');
+          doc.setFont('helvetica', 'bold');
+          doc.setFontSize(7.2);
+          doc.setTextColor(30, 41, 59);
+          doc.text(`S${q.id}:${pts}/4`, cx + (s1ColW - 0.8) / 2, cy + 3.5, { align: 'center' });
+        }
+      }
+      y += 20;
+
+      // ==================== PAGE 2: SESI 2 HITUNGAN + SESI 3 EPPS + PELANGGARAN ====================
+      doc.addPage();
+      y = 16;
+
+      drawSectionHeader(`2. ANALISIS SESI 2 — TES HITUNGAN & NUMERIK (${ms.score}/100 • ${mGrade.label})`, [5, 150, 105]);
+
+      const mathPng = renderOffscreenChartPng({
+        type: 'bar',
+        data: {
+          labels: Object.values(MATH_CATEGORIES).map((c) => c.short),
+          datasets: [{
+            data: Object.values(MATH_CATEGORIES).map((c) => Math.round((ms.byCat[c.id].correct / ms.byCat[c.id].total) * 100)),
+            backgroundColor: ['#2563eb', '#059669', '#f59e0b', '#9333ea'],
+            borderRadius: 6,
+            maxBarThickness: 46
+          }]
+        },
+        options: {
+          layout: { padding: 10 },
+          scales: {
+            y: { min: 0, max: 100, ticks: { stepSize: 25, callback: (v) => v + '%', color: '#64748b', font: { size: 11 } }, grid: { color: '#e2e8f0' } },
+            x: { ticks: { color: '#0f172a', font: { size: 12, weight: 'bold' } }, grid: { display: false } }
+          },
+          plugins: { legend: { display: false } }
+        }
+      }, 480, 300);
+
+      const s2StartY = y;
+      if (mathPng) {
+        doc.setDrawColor(226, 232, 240);
+        doc.roundedRect(margin, s2StartY, chartBoxW, 46, 2, 2, 'S');
+        doc.addImage(mathPng, 'PNG', margin + 1, s2StartY + 1, chartBoxW - 2, 44);
+      }
+
+      const catColors = [[37, 99, 235], [5, 150, 105], [245, 158, 11], [147, 51, 234]];
+      let mBarY = s2StartY + 5;
+      Object.values(MATH_CATEGORIES).forEach((c, idx) => {
         const st = ms.byCat[c.id];
-        const pct = st.total > 0 ? Math.round((st.correct / st.total) * 100) : 0;
-        addLine(`• ${c.name}: ${st.correct} / ${st.total} benar (${pct}%)`, { indent: 2 });
+        const pct = Math.round((st.correct / st.total) * 100);
+        mBarY = drawProgressRow(c.name, `${st.correct}/${st.total} benar (${pct}%)`, pct, catColors[idx], barsStartX, barsW, mBarY);
       });
-      y += 2;
-      addLine('Rekap Nilai Per Soal (1–20):', { bold: true });
-      const s2Compact = MATH_QUESTIONS.map((q) => {
-        const idx = state.hitungan.answers[q.id];
-        const pts = idx !== undefined && idx === q.correctIndex ? MATH_POINTS_PER_Q : 0;
-        return `S${q.id}:${pts}`;
-      }).join('   ');
-      addLine(s2Compact, { size: 8.5, indent: 2 });
-      y += 1.5;
-      addLine('Kesimpulan Sesi 2 (Hitungan):', { bold: true, size: 9.2, color: [30, 41, 59] });
-      addLine(conc.s2Conclusion, { size: 8.8, indent: 2 });
-      y += 3;
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(8);
+      doc.setTextColor(71, 85, 105);
+      doc.text(`Ringkasan: ${ms.correct} Benar  |  ${ms.wrong} Salah  |  ${ms.empty} Kosong  |  Durasi: ${formatDuration(state.hitungan.endTimeMs - state.hitungan.startTimeMs)}`, barsStartX, mBarY + 2);
 
-      // Sesi 3 EPPS
-      const eppsSt = computeEppsStats();
-      addHeading('4. DETAIL SESI 3: EPPS (30 SOAL PREFERENSI PRIBADI)');
-      addLine(`Durasi Pengerjaan: ${formatDuration(state.epps.endTimeMs - state.epps.startTimeMs)}  |  Dominan: ${eppsSt.top1.name} & ${eppsSt.top2.name}`, { bold: true });
-      Object.values(EPPS_NEEDS).forEach((n) => {
+      y = Math.max(s2StartY + 49, mBarY + 6);
+      drawCalloutBox('Kesimpulan Sesi 2 (Hitungan):', conc.s2Conclusion, [236, 253, 245], [167, 243, 208], [4, 120, 87]);
+
+      // Compact S2 Per-Question Matrix (20 items in 10 cols x 2 rows)
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(8);
+      doc.setTextColor(71, 85, 105);
+      doc.text('Rekap Nilai Per Soal Sesi 2 (5 = Benar, 0 = Salah/Kosong):', margin, y);
+      y += 3;
+      for (let r = 0; r < 2; r++) {
+        for (let c = 0; c < 10; c++) {
+          const qIdx = r * 10 + c;
+          const q = MATH_QUESTIONS[qIdx];
+          const ansIdx = state.hitungan.answers[q.id];
+          const pts = ansIdx !== undefined && ansIdx === q.correctIndex ? MATH_POINTS_PER_Q : 0;
+          const cx = margin + c * s1ColW;
+          const cy = y + r * 5.8;
+          doc.setFillColor(pts > 0 ? 236 : 255, pts > 0 ? 253 : 241, pts > 0 ? 245 : 242);
+          doc.setDrawColor(226, 232, 240);
+          doc.rect(cx, cy, s1ColW - 0.8, 5, 'FD');
+          doc.setFont('helvetica', 'bold');
+          doc.setFontSize(7.2);
+          doc.setTextColor(pts > 0 ? 4 : 190, pts > 0 ? 120 : 18, pts > 0 ? 87 : 60);
+          doc.text(`S${q.id}:${pts}`, cx + (s1ColW - 0.8) / 2, cy + 3.5, { align: 'center' });
+        }
+      }
+      y += 16;
+
+      // ==================== BAGIAN 3: SESI 3 EPPS ====================
+      drawSectionHeader(`3. ANALISIS SESI 3 — EPPS PREFERENSI PRIBADI & LEADERSHIP (Dominan: ${eppsSt.top1.id} & ${eppsSt.top2.id})`, [124, 58, 237]);
+
+      const eppsPng = renderOffscreenChartPng({
+        type: 'bar',
+        data: {
+          labels: Object.values(EPPS_NEEDS).map((n) => n.id),
+          datasets: [{
+            data: Object.values(EPPS_NEEDS).map((n) => Math.round((eppsSt.counts[n.id] / n.maxScore) * 100)),
+            backgroundColor: ['#7c3aed', '#e11d48', '#2563eb', '#059669', '#f59e0b', '#4f46e5'],
+            borderRadius: 6,
+            maxBarThickness: 38
+          }]
+        },
+        options: {
+          layout: { padding: 10 },
+          scales: {
+            y: { min: 0, max: 100, ticks: { stepSize: 25, callback: (v) => v + '%', color: '#64748b', font: { size: 11 } }, grid: { color: '#e2e8f0' } },
+            x: { ticks: { color: '#0f172a', font: { size: 12, weight: 'bold' } }, grid: { display: false } }
+          },
+          plugins: { legend: { display: false } }
+        }
+      }, 480, 320);
+
+      checkPage(62);
+      const s3StartY = y;
+      if (eppsPng) {
+        doc.setDrawColor(226, 232, 240);
+        doc.roundedRect(margin, s3StartY, chartBoxW, 54, 2, 2, 'S');
+        doc.addImage(eppsPng, 'PNG', margin + 1, s3StartY + 1, chartBoxW - 2, 52);
+      }
+
+      const eppsColors = [
+        [124, 58, 237],
+        [225, 29, 72],
+        [37, 99, 235],
+        [5, 150, 105],
+        [245, 158, 11],
+        [79, 70, 229]
+      ];
+      let eBarY = s3StartY + 4;
+      Object.values(EPPS_NEEDS).forEach((n, idx) => {
         const sc = eppsSt.counts[n.id];
         const pct = Math.round((sc / n.maxScore) * 100);
-        addLine(`• ${n.name}: ${sc} / ${n.maxScore} (${pct}%)`, { indent: 2 });
+        eBarY = drawProgressRow(n.name, `${sc}/${n.maxScore} (${pct}%)`, pct, eppsColors[idx], barsStartX, barsW, eBarY);
       });
-      y += 1.5;
-      addLine('Kesimpulan Sesi 3 (EPPS):', { bold: true, size: 9.2, color: [30, 41, 59] });
-      addLine(conc.s3Conclusion, { size: 8.8, indent: 2 });
-      y += 3;
 
-      // Log Pengawasan & Aktivitas
-      addHeading(`5. LOG AKTIVITAS PENGAWASAN (${state.activityLogs.length} KEJADIAN)`);
-      addLine(`Pelanggaran Keluar Layar: ${state.violations.length}x`, {
-        bold: true,
-        color: state.violations.length > 0 ? [190, 18, 60] : [4, 120, 87]
-      });
-      state.activityLogs.forEach((item, idx) => {
-        const color = item.type === 'violation' ? [190, 18, 60] : [51, 65, 85];
-        addLine(
-          `${String(idx + 1).padStart(3, '0')}. [${item.time}] [${item.session}] ${item.message}`,
-          { size: 8.2, lineHeight: 4.3, color }
+      y = Math.max(s3StartY + 57, eBarY + 2);
+      drawCalloutBox('Kesimpulan Sesi 3 (EPPS & Leadership):', conc.s3Conclusion, [250, 245, 255], [233, 213, 255], [126, 34, 206]);
+
+      // ==================== BAGIAN 4: LOG PELANGGARAN PENGAWASAN ====================
+      drawSectionHeader(`4. LOG PELANGGARAN PENGAWASAN (${violationLogs.length} PELANGGARAN)`, violationLogs.length > 0 ? [190, 18, 60] : [5, 150, 105]);
+      if (violationLogs.length === 0) {
+        drawCalloutBox(
+          'Status Integritas Pengerjaan: Fokus Penuh (0 Pelanggaran)',
+          'Tidak ada upaya keluar layar, pindah tab, atau penutupan mode proteksi selama Sesi 1 hingga Sesi 3 berlangsung.',
+          [236, 253, 245],
+          [167, 243, 208],
+          [4, 120, 87]
         );
-      });
+      } else {
+        const vLines = violationLogs.map((item, idx) => `${idx + 1}. [${item.time}] [${item.session}] ${item.message}`).join('\n');
+        drawCalloutBox(
+          `Terdeteksi ${violationLogs.length}x Pelanggaran Mode Proteksi Ujian:`,
+          vLines,
+          [255, 241, 242],
+          [254, 205, 211],
+          [190, 18, 60]
+        );
+      }
+
+      // Add clean footer to every page
+      const totalPages = doc.internal.getNumberOfPages();
+      for (let p = 1; p <= totalPages; p++) {
+        doc.setPage(p);
+        doc.setDrawColor(226, 232, 240);
+        doc.line(margin, pageH - 11, pageW - margin, pageH - 11);
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(7.5);
+        doc.setTextColor(100, 116, 139);
+        doc.text(`Laporan Psikotes Staff • ${state.participantName} (${state.participantRole}) • ${dateStr}`, margin, pageH - 6.5);
+        doc.text(`Halaman ${p} dari ${totalPages}`, pageW - margin, pageH - 6.5, { align: 'right' });
+      }
 
       const safeName = state.participantName.toLowerCase().replace(/[^a-z0-9]+/g, '_');
       const filename = `Laporan_Psikotes_${safeName}.pdf`;
@@ -2890,6 +3217,7 @@
         options: {
           responsive: true,
           maintainAspectRatio: false,
+          layout: { padding: 12 },
           scales: {
             y: { min: 0, max: 100, ticks: { stepSize: 25, callback: (v) => v + '%', color: '#64748b' }, grid: { color: '#e2e8f0' } },
             x: { ticks: { color: '#1e293b', font: { weight: '700' } }, grid: { display: false } }
@@ -2997,7 +3325,7 @@
       state.radarChart = new Chart(ctx, {
         type: 'radar',
         data: {
-          labels: Object.values(DIMENSIONS).map((d) => d.short),
+          labels: ['Integritas', 'Inisiatif', 'Kerja Sama', 'Emosi', 'Disiplin'],
           datasets: [
             {
               label: `Skor Karakter (Maks ${MAX_PER_DIM})`,
