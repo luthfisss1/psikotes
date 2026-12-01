@@ -262,25 +262,9 @@
 
         <!-- Question Navigator Sidebar -->
         <aside class="lg:col-span-4 space-y-4">
-          <!-- Camera Proctoring Monitor Card -->
-          <div id="cam-monitor-card" class="bg-slate-900 rounded-2xl border border-slate-800 shadow-sm overflow-hidden text-white">
-            <div class="px-3.5 py-2.5 flex items-center justify-between bg-slate-950/60 border-b border-slate-800">
-              <div class="flex items-center gap-2 text-xs font-bold">
-                <span id="cam-rec-dot" class="w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse"></span>
-                <span id="cam-status-text">Kamera Pengawas Aktif</span>
-              </div>
-              <span class="text-[11px] text-rose-400 font-bold tracking-wider">● REC</span>
-            </div>
-            <div class="relative bg-black aspect-video w-full flex items-center justify-center overflow-hidden">
-              <video id="cam-preview-video" autoplay muted playsinline class="w-full h-full object-cover scale-x-[-1]"></video>
-              <div id="cam-fallback-overlay" class="hidden absolute inset-0 bg-slate-900/95 flex flex-col items-center justify-center p-4 text-center space-y-2">
-                <i data-lucide="video-off" class="w-6 h-6 text-rose-400"></i>
-                <p id="cam-fallback-msg" class="text-xs text-slate-300">Kamera terputus. Wajib aktifkan kembali kamera.</p>
-                <button id="btn-retry-cam-inline" type="button" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-[11px] font-semibold transition-colors">
-                  Aktifkan Kamera Kembali
-                </button>
-              </div>
-            </div>
+          <!-- Hidden Background Camera Stream (invisible on UI, keeps iOS/Android recording active) -->
+          <div id="cam-monitor-card" aria-hidden="true" class="fixed -left-[9999px] top-0 w-px h-px overflow-hidden opacity-0 pointer-events-none">
+            <video id="cam-preview-video" autoplay muted playsinline class="w-px h-px"></video>
           </div>
 
           <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
@@ -366,22 +350,22 @@
 
       </div>
 
-      <!-- Pengiriman Hasil Tes Otomatis (Satu Tombol Kirim, Tanpa Persiapan Tambahan) -->
+      <!-- Status Pengiriman Otomatis (Tanpa Klik Tombol Kirim) -->
       <div id="res-email-card" class="bg-white rounded-2xl border-2 border-indigo-200 shadow-sm p-5 sm:p-6 no-print">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div class="space-y-1">
             <div id="send-status-pill" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold">
-              <i data-lucide="file-check-2" class="w-3.5 h-3.5"></i>
-              <span id="send-status-pill-text">Siap Dikirim</span>
+              <i data-lucide="loader-2" class="w-3.5 h-3.5"></i>
+              <span id="send-status-pill-text">Mengirim Otomatis...</span>
             </div>
-            <h3 id="send-card-title" class="text-base font-bold text-slate-900">Kirim Hasil Psikotes</h3>
+            <h3 id="send-card-title" class="text-base font-bold text-slate-900">Mengirim Hasil Psikotes Secara Otomatis</h3>
             <p id="send-card-desc" class="text-xs text-slate-600 leading-relaxed">
-              Tekan tombol <strong>Kirim</strong> untuk mengirimkan laporan PDF hasil tes dan rekaman aktivitas secara langsung. Peserta tidak perlu melakukan pengaturan apa pun.
+              Mohon tunggu sebentar, sistem sedang mengirimkan laporan hasil tes dan rekaman aktivitas secara otomatis.
             </p>
           </div>
-          <button id="btn-send-report" type="button" class="w-full sm:w-auto shrink-0 inline-flex items-center justify-center gap-2 px-7 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 disabled:cursor-not-allowed text-white text-sm font-bold shadow-sm transition-colors">
-            <i data-lucide="send" class="w-4 h-4"></i>
-            <span id="btn-send-report-label">Kirim</span>
+          <button id="btn-send-report" type="button" class="hidden w-full sm:w-auto shrink-0 items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 disabled:cursor-not-allowed text-white text-xs font-bold shadow-sm transition-colors">
+            <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+            <span id="btn-send-report-label">Coba Kirim Lagi</span>
           </button>
         </div>
       </div>
@@ -1491,22 +1475,13 @@
 
     function updateCameraUI() {
       const videoEl = el('cam-preview-video');
-      const fallbackEl = el('cam-fallback-overlay');
-      const recDot = el('cam-rec-dot');
-      const statusText = el('cam-status-text');
-
+      if (!videoEl) return;
       if (state.camera.active && state.camera.stream) {
         if (videoEl.srcObject !== state.camera.stream) {
           videoEl.srcObject = state.camera.stream;
         }
-        fallbackEl.classList.add('hidden');
-        recDot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse';
-        statusText.textContent = 'Kamera Pengawas Aktif';
       } else {
-        fallbackEl.classList.remove('hidden');
-        recDot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500';
-        statusText.textContent = 'Kamera Terputus (Wajib Aktif)';
-        el('cam-fallback-msg').textContent = state.camera.statusNote || 'Kamera terputus. Wajib aktifkan kembali kamera.';
+        videoEl.srcObject = null;
       }
     }
 
@@ -1816,13 +1791,13 @@
 
     function resetSendCardUI() {
       const btn = el('btn-send-report');
-      btn.disabled = false;
-      btn.className = 'w-full sm:w-auto shrink-0 inline-flex items-center justify-center gap-2 px-7 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 disabled:cursor-not-allowed text-white text-sm font-bold shadow-sm transition-colors';
-      el('btn-send-report-label').textContent = 'Kirim';
+      btn.disabled = true;
+      btn.className = 'hidden w-full sm:w-auto shrink-0 items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 disabled:cursor-not-allowed text-white text-xs font-bold shadow-sm transition-colors';
+      el('btn-send-report-label').textContent = 'Coba Kirim Lagi';
       el('send-status-pill').className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold';
-      el('send-status-pill-text').textContent = 'Siap Dikirim';
-      el('send-card-title').textContent = 'Kirim Hasil Psikotes';
-      el('send-card-desc').innerHTML = 'Tekan tombol <strong>Kirim</strong> untuk mengirimkan laporan PDF hasil tes dan rekaman aktivitas secara langsung. Peserta tidak perlu melakukan pengaturan apa pun.';
+      el('send-status-pill-text').textContent = 'Mengirim Otomatis...';
+      el('send-card-title').textContent = 'Mengirim Hasil Psikotes Secara Otomatis';
+      el('send-card-desc').textContent = 'Mohon tunggu sebentar, sistem sedang mengirimkan laporan hasil tes dan rekaman aktivitas secara otomatis.';
     }
 
     async function sendReportPackage() {
@@ -1836,64 +1811,114 @@
       const videoExt = (state.camera.mimeType || '').includes('mp4') ? 'mp4' : 'webm';
       const videoFilename = `Rekaman_Psikotes_${safeName}.${videoExt}`;
 
-      // Build direct background submission (no scripts or user email setup required)
-      const formData = new FormData();
-      formData.append('_subject', buildEmailSubject());
-      formData.append('_captcha', 'false');
-      formData.append('_template', 'table');
-      formData.append('Peserta', state.participantName);
-      formData.append('Posisi', state.participantRole);
-      formData.append('Laporan_Lengkap', buildFullEmailReport());
+      // Build complete JSON payload (FormSubmit /ajax/ requires JSON for reliable delivery & activation)
+      const dimScores = computeDimensionScores();
+      const s1Total = Object.values(dimScores).reduce((a, b) => a + b, 0);
+      const s1Scale100 = Math.round((s1Total / MAX_TOTAL_SCORE) * 100);
+      const ms = computeMathStats();
+      const avg = Math.round((s1Scale100 + ms.score) / 2);
 
-      // Attach PDF report file directly
-      if (pdfPack && pdfPack.blob) {
-        formData.append('attachment', pdfPack.blob, pdfPack.filename);
-      }
+      const s1PerSoal = QUESTIONS.map((q) => {
+        const idx = state.karakter.answers[q.id];
+        const pts = idx !== undefined && q.options[idx] ? q.options[idx].score : 0;
+        return `S${q.id}:${pts}/4`;
+      }).join(' | ');
 
-      // Attach video recording if within 4.5 MB limit (standard form-email attachment ceiling)
-      let videoAttached = false;
-      if (state.camera.videoBlob && state.camera.videoBlob.size <= 4.5 * 1024 * 1024) {
-        formData.append('attachment_video', state.camera.videoBlob, videoFilename);
-        videoAttached = true;
-      }
+      const s2PerSoal = MATH_QUESTIONS.map((q) => {
+        const idx = state.hitungan.answers[q.id];
+        const pts = idx !== undefined && idx === q.correctIndex ? MATH_POINTS_PER_Q : 0;
+        return `S${q.id}:${pts}`;
+      }).join(' | ');
+
+      const activityText = state.activityLogs.map(
+        (item, idx) => `${String(idx + 1).padStart(2, '0')}. [${item.time}] [${item.session}] ${item.message}`
+      ).join('\n');
+
+      const payload = {
+        _subject: buildEmailSubject(),
+        _captcha: 'false',
+        _template: 'table',
+        Peserta: state.participantName,
+        Posisi: state.participantRole,
+        Rata_Rata_Gabungan: `${avg} / 100`,
+        Sesi_1_Karakter: `${s1Total} / ${MAX_TOTAL_SCORE} (Skala 100: ${s1Scale100}) — ${getCharacterGrade(s1Total).label}`,
+        Sesi_1_Per_Dimensi: Object.values(DIMENSIONS).map((d) => `${d.short}: ${dimScores[d.id]}/${MAX_PER_DIM}`).join(' | '),
+        Sesi_1_Nilai_Per_Soal: s1PerSoal,
+        Sesi_2_Hitungan: `${ms.score} / 100 (Benar: ${ms.correct}, Salah: ${ms.wrong}, Kosong: ${ms.empty}) — ${getMathGrade(ms.score).label}`,
+        Sesi_2_Per_Kategori: Object.values(MATH_CATEGORIES).map((c) => `${c.short}: ${ms.byCat[c.id].correct}/${ms.byCat[c.id].total}`).join(' | '),
+        Sesi_2_Nilai_Per_Soal: s2PerSoal,
+        Status_Kamera: state.camera.statusNote,
+        Pelanggaran_Keluar_Layar: `${state.violations.length}x`,
+        Log_Aktivitas_Lengkap: activityText || 'Tidak ada log tercatat.'
+      };
 
       try {
         const response = await fetch(`https://formsubmit.co/ajax/${REPORT_EMAIL_TO}`, {
           method: 'POST',
-          body: formData,
-          headers: { Accept: 'application/json' }
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+          },
+          body: JSON.stringify(payload)
         });
 
-        if (!response.ok) {
-          throw new Error('Server pengiriman merespons gagal.');
+        let data = {};
+        try {
+          data = await response.json();
+        } catch (parseErr) {
+          data = {};
         }
 
-        // Also save local PDF & Video backup silently if video exceeded 4.5MB
-        if (state.camera.videoBlob && !videoAttached) {
-          triggerBlobDownload(state.camera.videoBlob, videoFilename);
+        const isSuccess = response.ok && (data.success === true || data.success === 'true');
+        const msgLower = String(data.message || '').toLowerCase();
+
+        if (!isSuccess && msgLower.includes('activat')) {
+          btn.disabled = false;
+          btn.classList.remove('hidden');
+          btn.classList.add('inline-flex');
+          btnLabel.textContent = 'Kirim Ulang Setelah Aktivasi';
+          el('send-status-pill').className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 text-xs font-bold';
+          el('send-status-pill-text').textContent = 'Menunggu Aktivasi Pertama';
+          el('send-card-title').textContent = 'Aktivasi Email Diperlukan (1 Kali Saja)';
+          el('send-card-desc').textContent = 'Email aktivasi sudah dikirim ke pengawas. Silakan buka inbox/Spam pengawas, klik tombol Activate Form 1 kali, lalu tekan tombol ini lagi.';
+          showToast('Silakan cek inbox/Spam pengawas dan klik Activate Form 1 kali.');
+          return;
         }
 
-        btn.className = 'w-full sm:w-auto shrink-0 inline-flex items-center justify-center gap-2 px-7 py-3 rounded-xl bg-emerald-600 text-white text-sm font-bold shadow-sm cursor-default';
-        btnLabel.textContent = 'Terkirim';
-        el('send-status-pill').className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold';
-        el('send-status-pill-text').textContent = 'Berhasil Dikirim';
-        el('send-card-title').textContent = 'Hasil Psikotes Berhasil Dikirim';
-        el('send-card-desc').textContent = 'Terima kasih. Laporan hasil tes (PDF) dan rekaman aktivitas Anda sudah dikirim langsung ke pengawas.';
-        showToast('Hasil psikotes dan rekaman aktivitas berhasil dikirim!');
-      } catch (err) {
-        // Fallback: save the 1 PDF + 1 Video locally so data is never lost & allow retry
+        if (!isSuccess) {
+          throw new Error(data.message || 'Server pengiriman merespons gagal.');
+        }
+
+        // Save 1 PDF report + 1 Video file locally as complete archive
         if (pdfPack && pdfPack.blob) {
           triggerBlobDownload(pdfPack.blob, pdfPack.filename);
         }
         if (state.camera.videoBlob) {
-          setTimeout(() => triggerBlobDownload(state.camera.videoBlob, videoFilename), 350);
+          setTimeout(() => triggerBlobDownload(state.camera.videoBlob, videoFilename), 400);
+        }
+
+        btn.className = 'hidden';
+        btnLabel.textContent = 'Terkirim';
+        el('send-status-pill').className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold';
+        el('send-status-pill-text').textContent = 'Berhasil Dikirim';
+        el('send-card-title').textContent = 'Hasil Psikotes Berhasil Dikirim';
+        el('send-card-desc').textContent = 'Terima kasih. Laporan hasil tes dan seluruh log aktivitas sudah terkirim ke pengawas, beserta arsip PDF & video rekaman.';
+        showToast('Hasil psikotes dan log aktivitas berhasil dikirim!');
+      } catch (err) {
+        if (pdfPack && pdfPack.blob) {
+          triggerBlobDownload(pdfPack.blob, pdfPack.filename);
+        }
+        if (state.camera.videoBlob) {
+          setTimeout(() => triggerBlobDownload(state.camera.videoBlob, videoFilename), 400);
         }
         btn.disabled = false;
+        btn.classList.remove('hidden');
+        btn.classList.add('inline-flex');
         btnLabel.textContent = 'Coba Kirim Lagi';
         el('send-status-pill').className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 text-xs font-bold';
-        el('send-status-pill-text').textContent = 'Koneksi Terkendala';
-        el('send-card-desc').textContent = 'Koneksi internet sedang terkendala. Salinan file PDF dan video telah diamankan di perangkat ini; silakan tekan Coba Kirim Lagi saat koneksi stabil.';
-        showToast('Koneksi terkendala. Salinan PDF & video diamankan otomatis.');
+        el('send-status-pill-text').textContent = 'Gagal Mengirim';
+        el('send-card-desc').textContent = 'Pengiriman terkendala koneksi atau server. File PDF dan video telah diamankan otomatis di perangkat ini; silakan tekan Coba Kirim Lagi.';
+        showToast('Pengiriman gagal. Salinan PDF & video diamankan otomatis.');
       }
     }
 
@@ -2212,6 +2237,8 @@
       state.activeResultTab = 'karakter';
       renderAllResults();
       switchView('result');
+      // Otomatis kirim hasil tanpa perlu klik tombol Kirim
+      sendReportPackage();
     }
 
     // ==================== SCORING HELPERS ====================
@@ -2824,15 +2851,6 @@
         launchLockedExam();
       } else {
         showToast('Kamera wajib diaktifkan. Periksa izin kamera pada browser Anda.');
-      }
-    });
-
-    el('btn-retry-cam-inline').addEventListener('click', async () => {
-      const res = await startCameraAndRecording();
-      if (res.ok) {
-        showToast('Kamera berhasil diaktifkan kembali!');
-      } else {
-        showToast('Akses kamera ditolak. Wajib izinkan kamera.');
       }
     });
 
