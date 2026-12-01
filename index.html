@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Psikotes Staff — Karakter (30), Hitungan (20) & EPPS (20)</title>
+  <title>Psikotes Staff — Karakter (30), Hitungan (20) & EPPS (30)</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -50,7 +50,7 @@
         </div>
         <div class="truncate">
           <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight truncate">Psikotes Staff Terpadu</h1>
-          <p class="text-xs text-slate-500 hidden sm:block">Sesi 1: Karakter (20m) &bull; Sesi 2: Hitungan (15m) &bull; Sesi 3: EPPS (10m)</p>
+          <p class="text-xs text-slate-500 hidden sm:block">Sesi 1: Karakter (20m) &bull; Sesi 2: Hitungan (15m) &bull; Sesi 3: EPPS (15m)</p>
         </div>
       </div>
 
@@ -75,7 +75,7 @@
         <!-- Static Mode Badge on Start Screen -->
         <div id="header-mode-badge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 border border-slate-200 text-slate-700 text-xs font-semibold">
           <i data-lucide="shield-alert" class="w-3.5 h-3.5 text-indigo-600"></i>
-          <span>3 Sesi • 70 Soal</span>
+          <span>3 Sesi • 80 Soal</span>
         </div>
       </div>
     </div>
@@ -94,7 +94,7 @@
           </div>
           <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Tes Psikotes Karakter, Hitungan &amp; EPPS Staff</h2>
           <p class="mt-2 text-indigo-100 text-sm sm:text-base max-w-2xl leading-relaxed">
-            Psikotes terdiri dari 3 sesi berurutan (70 soal total, durasi 45 menit). Nama dan posisi wajib diisi sebelum memulai. Selama pengerjaan berlangsung, mode proteksi aktif sehingga peserta tidak dapat keluar dari halaman tes.
+            Psikotes terdiri dari 3 sesi berurutan (80 soal total, durasi 50 menit). Nama dan posisi wajib diisi sebelum memulai. Selama pengerjaan berlangsung, mode proteksi aktif sehingga peserta tidak dapat keluar dari halaman tes.
           </p>
         </div>
 
@@ -112,8 +112,12 @@
               <label for="input-role" class="block text-sm font-semibold text-slate-700 mb-1.5">
                 Posisi / Jabatan yang Dilamar <span class="text-rose-600 font-bold">*</span>
               </label>
-              <input id="input-role" type="text" required placeholder="Contoh: Staff Operasional / Kasir / Admin" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-colors" />
-              <p id="error-role" class="hidden text-xs text-rose-600 font-medium mt-1.5">Posisi / jabatan wajib diisi sebelum memulai tes.</p>
+              <select id="input-role" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-colors">
+                <option value="">-- Pilih Posisi --</option>
+                <option value="Kasir">Kasir</option>
+                <option value="Promotor">Promotor</option>
+              </select>
+              <p id="error-role" class="hidden text-xs text-rose-600 font-medium mt-1.5">Posisi / jabatan wajib dipilih sebelum memulai tes.</p>
             </div>
           </div>
 
@@ -148,7 +152,7 @@
                 <div class="flex items-center justify-between gap-2">
                   <span class="px-2.5 py-1 rounded-lg bg-purple-600 text-white text-xs font-bold">Sesi 3</span>
                   <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-purple-700 bg-white px-2 py-1 rounded-lg border border-purple-200">
-                    <i data-lucide="clock" class="w-3 h-3"></i> 20 Soal &bull; 10m
+                    <i data-lucide="clock" class="w-3 h-3"></i> 30 Soal &bull; 15m
                   </span>
                 </div>
                 <h4 class="text-sm font-bold text-slate-900">EPPS (Preferensi Pribadi)</h4>
@@ -357,6 +361,13 @@
             <p id="comb-avg-sub" class="text-xs text-slate-300 mt-0.5">Gabungan Sesi 1 &amp; 2</p>
           </div>
         </div>
+        <div id="comb-conclusion-box" class="mt-4 p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-bold uppercase tracking-wide text-slate-500">Kesimpulan Keseluruhan:</span>
+            <span id="comb-rec-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800">-</span>
+          </div>
+          <p id="comb-conclusion-text" class="text-xs sm:text-sm text-slate-700 leading-relaxed"></p>
+        </div>
       </div>
 
       <!-- Status Pengiriman Otomatis (Tanpa Klik Tombol Kirim) -->
@@ -388,7 +399,7 @@
           Sesi 2: Hitungan (20 Soal)
         </button>
         <button id="tab-res-epps" type="button" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-colors bg-white text-slate-600 border border-slate-200 hover:bg-slate-50">
-          Sesi 3: EPPS (20 Soal)
+          Sesi 3: EPPS (30 Soal)
         </button>
       </div>
 
@@ -578,7 +589,7 @@
               <span class="text-xs uppercase tracking-wider font-semibold text-purple-100">Profil Dominan EPPS</span>
               <div id="epps-dominant-code" class="mt-2 text-3xl font-extrabold tracking-tight">-</div>
               <div class="mt-2 px-3 py-1 rounded-full bg-white/20 text-xs font-bold">
-                Terjawab: <span id="epps-answered-count">0 / 20</span>
+                Terjawab: <span id="epps-answered-count">0 / 30</span>
               </div>
             </div>
             <div class="md:col-span-8 space-y-3">
@@ -1288,15 +1299,15 @@
       }
     ];
 
-    // ==================== DATA SESI 3 (EPPS: 20 SOAL FORCED-CHOICE, 6 SOAL LEADERSHIP, 10 MENIT) ====================
-    const DURATION_EPPS_SEC = 10 * 60; // 10 menit
+    // ==================== DATA SESI 3 (EPPS: 30 SOAL FORCED-CHOICE SEIMBANG, 15 MENIT) ====================
+    const DURATION_EPPS_SEC = 15 * 60; // 15 menit
 
     const EPPS_NEEDS = {
       ACH: {
         id: 'ACH',
         name: 'Achievement (Berprestasi)',
         short: 'Achievement',
-        maxScore: 7,
+        maxScore: 10,
         color: '#7c3aed',
         bgClass: 'bg-purple-50 text-purple-700 border-purple-100',
         barClass: 'bg-purple-600',
@@ -1306,7 +1317,7 @@
         id: 'DOM',
         name: 'Dominance (Kepemimpinan / Leadership)',
         short: 'Leadership',
-        maxScore: 6,
+        maxScore: 10,
         color: '#e11d48',
         bgClass: 'bg-rose-50 text-rose-700 border-rose-100',
         barClass: 'bg-rose-600',
@@ -1316,7 +1327,7 @@
         id: 'ORD',
         name: 'Order (Keteraturan)',
         short: 'Order',
-        maxScore: 7,
+        maxScore: 10,
         color: '#2563eb',
         bgClass: 'bg-blue-50 text-blue-700 border-blue-100',
         barClass: 'bg-blue-600',
@@ -1326,7 +1337,7 @@
         id: 'END',
         name: 'Endurance (Ketekunan)',
         short: 'Endurance',
-        maxScore: 7,
+        maxScore: 10,
         color: '#059669',
         bgClass: 'bg-emerald-50 text-emerald-700 border-emerald-100',
         barClass: 'bg-emerald-600',
@@ -1336,7 +1347,7 @@
         id: 'AFF',
         name: 'Affiliation (Kebersamaan)',
         short: 'Affiliation',
-        maxScore: 7,
+        maxScore: 10,
         color: '#d97706',
         bgClass: 'bg-amber-50 text-amber-700 border-amber-100',
         barClass: 'bg-amber-500',
@@ -1346,7 +1357,7 @@
         id: 'DEF',
         name: 'Deference (Kepatuhan)',
         short: 'Deference',
-        maxScore: 6,
+        maxScore: 10,
         color: '#4f46e5',
         bgClass: 'bg-indigo-50 text-indigo-700 border-indigo-100',
         barClass: 'bg-indigo-600',
@@ -1432,8 +1443,48 @@
         { label: 'B', need: 'DOM', text: 'Dalam pekerjaan kelompok, saya terdorong untuk mengambil posisi koordinator agar arah kerja tim tetap jelas.' }
       ]},
       { id: 20, options: [
-        { label: 'A', need: 'ORD', text: 'Saya lebih menyukai pekerjaan yang memiliki alur jelas, terencana, dan terjadwal rapi.' },
-        { label: 'B', need: 'END', text: 'Saya tetap gigih menuntaskan pekerjaan berat sampai beres tanpa mudah mengeluh atau menyerah.' }
+        { label: 'A', need: 'END', text: 'Saya tetap gigih menuntaskan pekerjaan berat sampai beres tanpa mudah mengeluh atau menyerah.' },
+        { label: 'B', need: 'ORD', text: 'Saya lebih menyukai pekerjaan yang memiliki alur jelas, terencana, dan terjadwal rapi.' }
+      ]},
+      { id: 21, options: [
+        { label: 'A', need: 'ORD', text: 'Saya selalu menyusun jadwal prioritas sebelum memulai shift agar pekerjaan berjalan sesuai rencana.' },
+        { label: 'B', need: 'ACH', text: 'Saya merasa puas apabila berhasil menyelesaikan target sulit lebih cepat dari perkiraan.' }
+      ]},
+      { id: 22, options: [
+        { label: 'A', need: 'DOM', text: 'Saya berani menegur rekan kerja secara tegas namun sopan jika cara kerjanya menghambat target bersama.' },
+        { label: 'B', need: 'END', text: 'Saya tahan mengerjakan tugas pemeriksaan data atau stok secara teliti hingga selesai sepenuhnya.' }
+      ]},
+      { id: 23, options: [
+        { label: 'A', need: 'END', text: 'Saya tetap menyelesaikan tanggung jawab saya hingga tuntas meskipun rekan lain sudah mulai kelelahan.' },
+        { label: 'B', need: 'AFF', text: 'Saya senang membangun keakraban lintas bagian agar koordinasi sehari-hari terasa menyenangkan.' }
+      ]},
+      { id: 24, options: [
+        { label: 'A', need: 'DEF', text: 'Saya lebih memilih menyerahkan keputusan akhir kepada pimpinan daripada mengambil kebijakan sendiri.' },
+        { label: 'B', need: 'DOM', text: 'Saya siap mengambil inisiatif memimpin briefing singkat atau pembagian tugas ketika atasan berhalangan hadir.' }
+      ]},
+      { id: 25, options: [
+        { label: 'A', need: 'ACH', text: 'Saya selalu mengevaluasi hasil kerja pribadi untuk mencari cara agar capaian berikutnya lebih maksimal.' },
+        { label: 'B', need: 'AFF', text: 'Saya berusaha selalu hadir memberi dukungan moral ketika ada rekan kerja yang sedang tertekan.' }
+      ]},
+      { id: 26, options: [
+        { label: 'A', need: 'ORD', text: 'Saya memastikan setiap dokumen, label, dan laporan tersimpan rapi sesuai kategori yang ditentukan.' },
+        { label: 'B', need: 'DEF', text: 'Saya menghormati keputusan atasan dan segera melaksanakannya dengan penuh tanggung jawab.' }
+      ]},
+      { id: 27, options: [
+        { label: 'A', need: 'DOM', text: 'Saya terbiasa mengambil peran penggerak agar tim tetap fokus dan termotivasi saat beban kerja meningkat.' },
+        { label: 'B', need: 'ACH', text: 'Saya memiliki ambisi kuat untuk menunjukkan performa kerja terbaik di setiap evaluasi bulanan.' }
+      ]},
+      { id: 28, options: [
+        { label: 'A', need: 'END', text: 'Ketika menemukan hambatan berulang, saya bertahan mencari penyelesaian hingga pekerjaan benar-benar beres.' },
+        { label: 'B', need: 'DEF', text: 'Saya terbiasa meminta arahan dan mengikuti standar kerja yang sudah ditetapkan oleh perusahaan.' }
+      ]},
+      { id: 29, options: [
+        { label: 'A', need: 'ORD', text: 'Saya merasa lebih produktif saat semua tahapan pekerjaan diatur dengan daftar periksa yang sistematis.' },
+        { label: 'B', need: 'DOM', text: 'Saya mampu menengahi perbedaan pendapat antar rekan dan mengarahkan tim menuju satu keputusan.' }
+      ]},
+      { id: 30, options: [
+        { label: 'A', need: 'AFF', text: 'Saya lebih nyaman bekerja di lingkungan yang penuh rasa kekeluargaan dan saling membantu.' },
+        { label: 'B', need: 'DEF', text: 'Saya selalu menghargai saran senior dan menyesuaikan cara kerja saya mengikuti aturan yang berlaku.' }
       ]}
     ];
 
@@ -1810,6 +1861,116 @@
       return `Hasil Psikotes & Rekam Aktivitas - ${state.participantName} (${state.participantRole})`;
     }
 
+    function buildConclusions() {
+      const dimScores = computeDimensionScores();
+      const s1Total = Object.values(dimScores).reduce((a, b) => a + b, 0);
+      const s1Scale100 = Math.round((s1Total / MAX_TOTAL_SCORE) * 100);
+      const s1Answered = Object.keys(state.karakter.answers).length;
+      const s1Grade = getCharacterGrade(s1Total);
+      const sortedDims = Object.values(DIMENSIONS).sort((a, b) => dimScores[b.id] - dimScores[a.id]);
+      const topDim = sortedDims[0];
+      const lowDim = sortedDims[sortedDims.length - 1];
+
+      const ms = computeMathStats();
+      const mGrade = getMathGrade(ms.score);
+      const sortedCats = Object.values(MATH_CATEGORIES).sort((a, b) => {
+        const pctB = ms.byCat[b.id].correct / ms.byCat[b.id].total;
+        const pctA = ms.byCat[a.id].correct / ms.byCat[a.id].total;
+        return pctB - pctA;
+      });
+      const topCat = sortedCats[0];
+      const lowCat = sortedCats[sortedCats.length - 1];
+
+      const eppsSt = computeEppsStats();
+      const domScore = eppsSt.counts.DOM;
+      const domPct = Math.round((domScore / EPPS_NEEDS.DOM.maxScore) * 100);
+      const leadLevel = domPct >= 70 ? 'Tinggi' : domPct >= 40 ? 'Sedang' : 'Rendah';
+
+      const avg = Math.round((s1Scale100 + ms.score) / 2);
+      const role = state.participantRole || 'Staff';
+
+      // Kesimpulan Sesi 1
+      let s1Conclusion = '';
+      if (s1Answered === 0) {
+        s1Conclusion = 'Peserta tidak menjawab soal pada Sesi 1 sehingga profil karakter belum dapat dinilai.';
+      } else {
+        const unansNote = s1Answered < QUESTIONS.length ? ` (Catatan: ${QUESTIONS.length - s1Answered} soal tidak dijawab).` : '';
+        s1Conclusion = `Predikat ${s1Grade.label} (Skor ${s1Total}/${MAX_TOTAL_SCORE} atau ${s1Scale100}/100). Kekuatan utama terletak pada aspek ${topDim.name} (${dimScores[topDim.id]}/${MAX_PER_DIM}), sedangkan area yang perlu diperkuat adalah ${lowDim.name} (${dimScores[lowDim.id]}/${MAX_PER_DIM}). ${s1Grade.desc}${unansNote}`;
+      }
+
+      // Kesimpulan Sesi 2
+      let s2Conclusion = '';
+      if (ms.empty === MATH_QUESTIONS.length) {
+        s2Conclusion = 'Peserta tidak menjawab soal pada Sesi 2 sehingga kemampuan numerik belum dapat dinilai.';
+      } else {
+        const roleMathNote = role === 'Kasir'
+          ? 'Untuk posisi Kasir, ketelitian hitung transaksi, diskon, dan uang kembalian menjadi indikator utama.'
+          : role === 'Promotor'
+          ? 'Untuk posisi Promotor, pemahaman perhitungan diskon, persentase harga, dan target penjualan sangat mendukung kinerja lapangan.'
+          : 'Kemampuan numerik operasional sangat mendukung akurasi kerja harian.';
+        s2Conclusion = `Predikat ${mGrade.label} (Skor ${ms.score}/100; ${ms.correct} benar, ${ms.wrong} salah, ${ms.empty} kosong). Kategori terkuat pada ${topCat.name} (${ms.byCat[topCat.id].correct}/${ms.byCat[topCat.id].total}) dan terendah pada ${lowCat.name} (${ms.byCat[lowCat.id].correct}/${ms.byCat[lowCat.id].total}). ${roleMathNote}`;
+      }
+
+      // Kesimpulan Sesi 3 (EPPS + Leadership + Kesesuaian Posisi)
+      let s3Conclusion = '';
+      if (eppsSt.answered === 0) {
+        s3Conclusion = 'Peserta tidak menjawab soal pada Sesi 3 (EPPS) sehingga profil dorongan kerja belum terbentuk.';
+      } else {
+        let roleFit = '';
+        if (role === 'Kasir') {
+          const kasirCore = Math.round(((eppsSt.counts.ORD + eppsSt.counts.END + eppsSt.counts.DEF) / 30) * 100);
+          roleFit = kasirCore >= 55
+            ? 'Profil EPPS cukup selaras dengan kebutuhan posisi Kasir yang menuntut keteraturan, ketekunan, dan kepatuhan SOP.'
+            : 'Untuk posisi Kasir, perlu pendalaman saat wawancara terkait ketelitian rutin dan kepatuhan pada alur kerja baku.';
+        } else if (role === 'Promotor') {
+          const promCore = Math.round(((eppsSt.counts.ACH + eppsSt.counts.AFF + eppsSt.counts.DOM) / 30) * 100);
+          roleFit = promCore >= 55
+            ? 'Profil EPPS cukup selaras dengan kebutuhan posisi Promotor yang membutuhkan dorongan target, komunikasi hangat, dan pengaruh persuasif.'
+            : 'Untuk posisi Promotor, perlu digali lebih lanjut dorongan pencapaian target dan kepercayaan diri dalam memengaruhi pelanggan.';
+        }
+        s3Conclusion = `Dorongan kerja dominan adalah ${eppsSt.top1.name} (${eppsSt.counts[eppsSt.top1.id]}/${eppsSt.top1.maxScore}) dan ${eppsSt.top2.name} (${eppsSt.counts[eppsSt.top2.id]}/${eppsSt.top2.maxScore}). Potensi Kepemimpinan (Leadership/DOM) berada pada tingkat ${leadLevel} (${domScore}/${EPPS_NEEDS.DOM.maxScore} atau ${domPct}%). ${roleFit}`;
+      }
+
+      // Kesimpulan Keseluruhan & Rekomendasi Akhir
+      let recLabel = 'Dipertimbangkan dengan Catatan';
+      let recBadgeClass = 'bg-amber-100 text-amber-800';
+      let overallText = '';
+
+      const totalAnsweredAll = s1Answered + (MATH_QUESTIONS.length - ms.empty) + eppsSt.answered;
+      const violationCount = state.violations.length;
+
+      if (totalAnsweredAll < 40) {
+        recLabel = 'Tidak Dapat Direkomendasikan (Data Tidak Lengkap)';
+        recBadgeClass = 'bg-rose-100 text-rose-800';
+        overallText = `Peserta hanya menyelesaikan ${totalAnsweredAll} dari 80 soal total sehingga hasil belum memadai untuk kelulusan posisi ${role}. Disarankan evaluasi ulang atau tes ulang jika terjadi kendala teknis.`;
+      } else if (violationCount >= 3) {
+        recLabel = 'Perlu Pertimbangan Khusus (Indikasi Pelanggaran Ujian)';
+        recBadgeClass = 'bg-rose-100 text-rose-800';
+        overallText = `Meskipun rata-rata nilai tes ${avg}/100 (Karakter ${s1Scale100}/100, Hitungan ${ms.score}/100), tercatat ${violationCount}x upaya keluar layar selama pengerjaan. Pengawas disarankan memeriksa rekaman video dan log aktivitas sebelum mengambil keputusan untuk posisi ${role}.`;
+      } else if (avg >= 80 && s1Scale100 >= 70 && ms.score >= 70) {
+        recLabel = 'Sangat Direkomendasikan';
+        recBadgeClass = 'bg-emerald-100 text-emerald-800';
+        overallText = `Kandidat menunjukkan kesiapan yang sangat kuat untuk posisi ${role} dengan rata-rata nilai ${avg}/100 (Karakter ${s1Scale100}/100, Hitungan ${ms.score}/100), preferensi kerja dominan ${eppsSt.top1.short} & ${eppsSt.top2.short}, serta potensi Leadership tingkat ${leadLevel}. Kepatuhan selama ujian terjaga baik (${violationCount} pelanggaran).`;
+      } else if (avg >= 65 && s1Scale100 >= 55 && ms.score >= 55) {
+        recLabel = 'Direkomendasikan dengan Catatan';
+        recBadgeClass = 'bg-blue-100 text-blue-800';
+        overallText = `Kandidat memenuhi standar dasar untuk posisi ${role} dengan rata-rata ${avg}/100 (Karakter ${s1Scale100}/100, Hitungan ${ms.score}/100) dan kecenderungan EPPS ${eppsSt.top1.short} & ${eppsSt.top2.short} (Leadership: ${leadLevel}). Disarankan menggali aspek ${lowDim.short} dan ketelitian ${lowCat.short} saat sesi wawancara.`;
+      } else {
+        recLabel = 'Kurang Direkomendasikan';
+        recBadgeClass = 'bg-rose-100 text-rose-800';
+        overallText = `Hasil keseluruhan kandidat untuk posisi ${role} masih di bawah standar ideal dengan rata-rata ${avg}/100 (Karakter ${s1Scale100}/100, Hitungan ${ms.score}/100). Diperlukan pembinaan signifikan pada aspek ${lowDim.name} dan kemampuan ${lowCat.name} apabila tetap dipertimbangkan.`;
+      }
+
+      return {
+        s1Conclusion,
+        s2Conclusion,
+        s3Conclusion,
+        recLabel,
+        recBadgeClass,
+        overallText
+      };
+    }
+
     function buildFullEmailReport() {
       const dimScores = computeDimensionScores();
       const s1Total = Object.values(dimScores).reduce((a, b) => a + b, 0);
@@ -1847,10 +2008,18 @@
           return `  - ${c.name}: ${st.correct} / ${st.total} benar`;
         }),
         '',
-        '--- SESI 3: EPPS (20 SOAL PREFERENSI PRIBADI) ---',
+        '--- SESI 3: EPPS (30 SOAL PREFERENSI PRIBADI) ---',
         `Dominan    : ${computeEppsStats().top1.name} & ${computeEppsStats().top2.name}`,
         `Durasi     : ${formatDuration(state.epps.endTimeMs - state.epps.startTimeMs)}`,
         ...Object.values(EPPS_NEEDS).map((n) => `  - ${n.name}: ${computeEppsStats().counts[n.id]} / ${n.maxScore} (${Math.round((computeEppsStats().counts[n.id] / n.maxScore) * 100)}%)`),
+        '',
+        '',
+        '--- KESIMPULAN TIAP SESI & KESELURUHAN ---',
+        `Rekomendasi Akhir : ${buildConclusions().recLabel}`,
+        `Kesimpulan Keseluruhan : ${buildConclusions().overallText}`,
+        `Kesimpulan Sesi 1 (Karakter) : ${buildConclusions().s1Conclusion}`,
+        `Kesimpulan Sesi 2 (Hitungan) : ${buildConclusions().s2Conclusion}`,
+        `Kesimpulan Sesi 3 (EPPS)     : ${buildConclusions().s3Conclusion}`,
         '',
         '--- RINGKASAN PENGAWASAN ---',
         `Status Kamera : ${state.camera.statusNote}`,
@@ -1931,12 +2100,18 @@
       doc.text(`Tanggal: ${dateStr}  |  Peserta: ${state.participantName}  |  Posisi: ${state.participantRole}`, margin, 21);
       y = 36;
 
-      // Ringkasan Gabungan
-      addHeading('1. RINGKASAN NILAI GABUNGAN');
-      addLine(`Rata-Rata Nilai Gabungan : ${avg} / 100`, { bold: true, size: 10.5, color: [15, 23, 42] });
+      const conc = buildConclusions();
+
+      // Ringkasan Gabungan & Kesimpulan Keseluruhan
+      addHeading('1. RINGKASAN NILAI GABUNGAN & KESIMPULAN KESELURUHAN');
+      addLine(`Rata-Rata Nilai Gabungan : ${avg} / 100  |  Rekomendasi: ${conc.recLabel}`, { bold: true, size: 10.2, color: [15, 23, 42] });
       addLine(`Sesi 1 (Karakter)  : ${s1Total} / ${MAX_TOTAL_SCORE} poin (Skala 100: ${s1Scale100}) — ${s1Grade.label}`);
       addLine(`Sesi 2 (Hitungan)  : ${ms.score} / 100 (Benar: ${ms.correct}, Salah: ${ms.wrong}, Kosong: ${ms.empty}) — ${mGrade.label}`);
+      addLine(`Sesi 3 (EPPS)      : Dominan ${computeEppsStats().top1.short} & ${computeEppsStats().top2.short} (Leadership/DOM: ${computeEppsStats().counts.DOM}/${EPPS_NEEDS.DOM.maxScore})`);
       addLine(`Status Pengawasan  : ${state.camera.statusNote} | Pelanggaran Keluar Layar: ${state.violations.length}x`);
+      y += 1.5;
+      addLine('Kesimpulan Keseluruhan:', { bold: true, size: 9.3, color: [30, 41, 59] });
+      addLine(conc.overallText, { size: 9, indent: 2 });
       y += 3;
 
       // Sesi 1 Karakter
@@ -1955,6 +2130,9 @@
         return `S${q.id}:${pts}/4`;
       }).join('   ');
       addLine(s1Compact, { size: 8.5, indent: 2 });
+      y += 1.5;
+      addLine('Kesimpulan Sesi 1 (Karakter):', { bold: true, size: 9.2, color: [30, 41, 59] });
+      addLine(conc.s1Conclusion, { size: 8.8, indent: 2 });
       y += 3;
 
       // Sesi 2 Hitungan
@@ -1973,17 +2151,23 @@
         return `S${q.id}:${pts}`;
       }).join('   ');
       addLine(s2Compact, { size: 8.5, indent: 2 });
+      y += 1.5;
+      addLine('Kesimpulan Sesi 2 (Hitungan):', { bold: true, size: 9.2, color: [30, 41, 59] });
+      addLine(conc.s2Conclusion, { size: 8.8, indent: 2 });
       y += 3;
 
       // Sesi 3 EPPS
       const eppsSt = computeEppsStats();
-      addHeading('4. DETAIL SESI 3: EPPS (20 SOAL PREFERENSI PRIBADI)');
+      addHeading('4. DETAIL SESI 3: EPPS (30 SOAL PREFERENSI PRIBADI)');
       addLine(`Durasi Pengerjaan: ${formatDuration(state.epps.endTimeMs - state.epps.startTimeMs)}  |  Dominan: ${eppsSt.top1.name} & ${eppsSt.top2.name}`, { bold: true });
       Object.values(EPPS_NEEDS).forEach((n) => {
         const sc = eppsSt.counts[n.id];
         const pct = Math.round((sc / n.maxScore) * 100);
         addLine(`• ${n.name}: ${sc} / ${n.maxScore} (${pct}%)`, { indent: 2 });
       });
+      y += 1.5;
+      addLine('Kesimpulan Sesi 3 (EPPS):', { bold: true, size: 9.2, color: [30, 41, 59] });
+      addLine(conc.s3Conclusion, { size: 8.8, indent: 2 });
       y += 3;
 
       // Log Pengawasan & Aktivitas
@@ -2390,7 +2574,7 @@
 
       el('nav-range-label').textContent = `1 – ${qList.length}`;
       const navGrid = el('question-nav-grid');
-      navGrid.className = isKarakter ? 'grid grid-cols-6 gap-1.5' : 'grid grid-cols-5 gap-2';
+      navGrid.className = (isKarakter || isEpps) ? 'grid grid-cols-6 gap-1.5' : 'grid grid-cols-5 gap-2';
       navGrid.innerHTML = '';
 
       qList.forEach((item, idx) => {
@@ -2453,12 +2637,12 @@
         el('trans-badge').textContent = 'Sesi 2 Selesai Tersimpan';
         el('trans-badge').className = 'inline-block px-3 py-1 rounded-full bg-purple-50 text-purple-700 border border-purple-200 text-xs font-bold';
         el('trans-title').textContent = 'Lanjut ke Sesi 3: EPPS (Preferensi Pribadi)';
-        el('trans-desc').innerHTML = 'Jawaban Sesi 2 (Tes Hitungan) sudah tersimpan. Sesi terakhir adalah <strong>EPPS</strong> (<strong>20 pasang pernyataan A/B</strong>, waktu <strong>10 menit</strong>). Pilih pernyataan yang paling menggambarkan diri Anda.';
-        el('trans-stat-count').textContent = '20 Soal';
-        el('trans-stat-time').textContent = '10 Menit';
+        el('trans-desc').innerHTML = 'Jawaban Sesi 2 (Tes Hitungan) sudah tersimpan. Sesi terakhir adalah <strong>EPPS</strong> (<strong>30 pasang pernyataan A/B</strong>, waktu <strong>15 menit</strong>). Pilih pernyataan yang paling menggambarkan diri Anda.';
+        el('trans-stat-count').textContent = '30 Soal';
+        el('trans-stat-time').textContent = '15 Menit';
         el('trans-stat-format').textContent = 'Pilih A atau B';
         el('btn-begin-sesi2').className = 'w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-semibold text-sm shadow-sm transition-colors';
-        el('btn-begin-next-label').textContent = 'Mulai Sesi 3: EPPS (10 Menit)';
+        el('btn-begin-next-label').textContent = 'Mulai Sesi 3: EPPS (15 Menit)';
       }
     }
 
@@ -2758,6 +2942,11 @@
         el('comb-s3-score').textContent = `${eppsStats.top1.id} & ${eppsStats.top2.id}`;
         el('comb-s3-sub').textContent = `${eppsStats.top1.short} (${eppsStats.counts[eppsStats.top1.id]}/${eppsStats.top1.maxScore})`;
         el('comb-avg-score').textContent = `${avg} / 100`;
+        const conc = buildConclusions();
+        const recBadge = el('comb-rec-badge');
+        recBadge.textContent = conc.recLabel;
+        recBadge.className = `px-2.5 py-0.5 rounded-full text-xs font-bold ${conc.recBadgeClass}`;
+        el('comb-conclusion-text').textContent = conc.overallText;
       }
 
       switchResultTab(state.activeResultTab);
@@ -3165,7 +3354,7 @@
       }
     });
 
-    el('input-role').addEventListener('input', () => {
+    el('input-role').addEventListener('change', () => {
       if (el('input-role').value.trim()) {
         el('error-role').classList.add('hidden');
         el('input-role').classList.remove('border-rose-500', 'ring-1', 'ring-rose-400');
@@ -3180,7 +3369,7 @@
         logActivity('Memulai Sesi 2: Tes Hitungan & Numerik (20 soal, 15 menit).', 'ok');
         beginSession('hitungan');
       } else {
-        logActivity('Memulai Sesi 3: EPPS Preferensi Pribadi (20 soal, 10 menit).', 'ok');
+        logActivity('Memulai Sesi 3: EPPS Preferensi Pribadi (30 soal, 15 menit).', 'ok');
         beginSession('epps');
       }
     });
