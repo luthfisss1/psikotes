@@ -1500,6 +1500,7 @@
 
       timerSecondsLeft: DURATION_KARAKTER_SEC,
       timerInterval: null,
+      autoAdvanceTimer: null,
 
       // Session 1 (Karakter) state
       karakter: {
@@ -2878,6 +2879,19 @@
           logActivity(`${isChanged ? 'Mengubah' : 'Memilih'} jawaban Soal ${q.id}`, 'answer');
           saveProgressSafe();
           renderQuiz();
+
+          clearTimeout(state.autoAdvanceTimer);
+          const currentIdxAtClick = sess.currentIndex;
+          const activeSessAtClick = state.activeSession;
+          if (currentIdxAtClick < qList.length - 1) {
+            state.autoAdvanceTimer = setTimeout(() => {
+              if (state.view === 'quiz' && state.activeSession === activeSessAtClick && sess.currentIndex === currentIdxAtClick) {
+                sess.currentIndex += 1;
+                renderQuiz();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }
+            }, 220);
+          }
         });
 
         optionsContainer.appendChild(btn);
@@ -2885,7 +2899,7 @@
 
       el('btn-prev').disabled = sess.currentIndex === 0;
       const isLast = sess.currentIndex === qList.length - 1;
-      el('btn-next').classList.toggle('hidden', isLast);
+      el('btn-next').classList.add('hidden');
       el('btn-finish').classList.toggle('hidden', !isLast);
 
       if (isKarakter) {
@@ -2926,8 +2940,10 @@
 
         navBtn.textContent = String(idx + 1);
         navBtn.addEventListener('click', () => {
+          clearTimeout(state.autoAdvanceTimer);
           sess.currentIndex = idx;
           renderQuiz();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
         });
 
         navGrid.appendChild(navBtn);
@@ -3723,10 +3739,12 @@
     });
 
     el('btn-prev').addEventListener('click', () => {
+      clearTimeout(state.autoAdvanceTimer);
       const sess = state[state.activeSession];
       if (sess.currentIndex > 0) {
         sess.currentIndex -= 1;
         renderQuiz();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       }
     });
 
@@ -3821,6 +3839,18 @@
           logActivity(`Memilih jawaban Soal ${q.id}`, 'answer');
           saveProgressSafe();
           renderQuiz();
+          clearTimeout(state.autoAdvanceTimer);
+          const curIdx = sess.currentIndex;
+          const curSess = state.activeSession;
+          if (curIdx < qList.length - 1) {
+            state.autoAdvanceTimer = setTimeout(() => {
+              if (state.view === 'quiz' && state.activeSession === curSess && sess.currentIndex === curIdx) {
+                sess.currentIndex += 1;
+                renderQuiz();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }
+            }, 220);
+          }
         }
       } else if (e.key === 'ArrowRight' && sess.currentIndex < qList.length - 1) {
         sess.currentIndex += 1;
