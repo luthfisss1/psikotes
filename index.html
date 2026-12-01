@@ -1,0 +1,2957 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Psikotes Staff — Sesi Karakter (30 Soal) & Sesi Hitungan (20 Soal)</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    .option-card {
+      transition: all 0.18s ease;
+    }
+    .option-card:hover {
+      transform: translateY(-1px);
+    }
+    body.exam-locked {
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+      }
+      .print-break-inside-avoid {
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Top Navbar -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 no-print">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+          <i data-lucide="brain-circuit" class="w-5 h-5"></i>
+        </div>
+        <div class="truncate">
+          <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight truncate">Psikotes Staff Terpadu</h1>
+          <p class="text-xs text-slate-500 hidden sm:block">Sesi 1: Karakter (30 Soal • 20 Menit) &bull; Sesi 2: Hitungan (20 Soal • 10 Menit)</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+        <!-- Exam Lock / Protection Badge during quiz -->
+        <div id="header-lock-badge" class="hidden items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold" title="Mode proteksi ujian aktif">
+          <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+          <span id="header-lock-label">Proteksi Aktif</span>
+        </div>
+
+        <!-- Active Session Indicator during quiz -->
+        <div id="header-session-badge" class="hidden items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs font-bold">
+          <span id="header-session-label">Sesi 1: Karakter</span>
+        </div>
+
+        <!-- Timer Badge (always visible during quiz) -->
+        <div id="header-timer" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold tabular-nums">
+          <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+          <span id="timer-display">20:00</span>
+        </div>
+
+        <!-- Static Mode Badge on Start Screen -->
+        <div id="header-mode-badge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 border border-slate-200 text-slate-700 text-xs font-semibold">
+          <i data-lucide="shield-alert" class="w-3.5 h-3.5 text-indigo-600"></i>
+          <span>2 Sesi • 50 Soal</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- ==================== VIEW 1: START SCREEN ==================== -->
+    <section id="view-start" class="space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="bg-gradient-to-r from-indigo-700 to-blue-700 px-6 py-7 sm:px-8 text-white">
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-white text-xs font-semibold mb-3">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+            Psikotes Level Staff &bull; Karakter &amp; Hitungan Numerik
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Tes Psikotes Karakter &amp; Hitungan Staff</h2>
+          <p class="mt-2 text-indigo-100 text-sm sm:text-base max-w-2xl leading-relaxed">
+            Psikotes terdiri dari 2 sesi berurutan (50 soal total). Nama dan posisi wajib diisi sebelum memulai. Selama pengerjaan berlangsung, mode proteksi aktif sehingga peserta tidak dapat keluar dari halaman tes, dan seluruh poin maupun jawaban disembunyikan.
+          </p>
+        </div>
+
+        <div class="p-6 sm:p-8 space-y-6">
+          <!-- Form Identitas Peserta (Wajib) -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label for="input-name" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                Nama Peserta <span class="text-rose-600 font-bold">*</span>
+              </label>
+              <input id="input-name" type="text" required placeholder="Masukkan nama lengkap Anda" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-colors" />
+              <p id="error-name" class="hidden text-xs text-rose-600 font-medium mt-1.5">Nama peserta wajib diisi sebelum memulai tes.</p>
+            </div>
+            <div>
+              <label for="input-role" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                Posisi / Jabatan yang Dilamar <span class="text-rose-600 font-bold">*</span>
+              </label>
+              <input id="input-role" type="text" required placeholder="Contoh: Staff Operasional / Kasir / Admin" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-colors" />
+              <p id="error-role" class="hidden text-xs text-rose-600 font-medium mt-1.5">Posisi / jabatan wajib diisi sebelum memulai tes.</p>
+            </div>
+          </div>
+
+          <!-- Rangkaian 2 Sesi Tes -->
+          <div class="pt-2 border-t border-slate-100 space-y-3">
+            <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500">Rangkaian 2 Sesi Psikotes (Berurutan)</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <!-- Info Card Sesi 1 -->
+              <div class="p-5 rounded-2xl border border-indigo-200 bg-indigo-50/40 space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-xs font-bold">Sesi 1</span>
+                  <span class="inline-flex items-center gap-1 text-xs font-semibold text-indigo-700 bg-white px-2.5 py-1 rounded-lg border border-indigo-200">
+                    <i data-lucide="clock" class="w-3.5 h-3.5"></i> 30 Soal &bull; 20 Menit
+                  </span>
+                </div>
+                <h4 class="text-base font-bold text-slate-900">Psikotes Karakter Staff</h4>
+                <p class="text-xs text-slate-600 leading-relaxed">
+                  <strong>30 soal dilema operasional tingkat sulit</strong> yang mengukur 5 aspek: Integritas, Inisiatif &amp; Sikap Kerja, Kerja Sama, Ketahanan Emosi, serta Disiplin &amp; Target.
+                </p>
+              </div>
+
+              <!-- Info Card Sesi 2 -->
+              <div class="p-5 rounded-2xl border border-emerald-200 bg-emerald-50/40 space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold">Sesi 2</span>
+                  <span class="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 bg-white px-2.5 py-1 rounded-lg border border-emerald-200">
+                    <i data-lucide="clock" class="w-3.5 h-3.5"></i> 20 Soal &bull; 10 Menit
+                  </span>
+                </div>
+                <h4 class="text-base font-bold text-slate-900">Tes Hitungan &amp; Numerik Staff</h4>
+                <p class="text-xs text-slate-600 leading-relaxed">
+                  <strong>20 soal tingkat medium</strong>: aritmatika campuran, diskon &amp; persentase harga, kasir &amp; stok operasional, serta deret angka. Skor 5 poin per jawaban benar.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Info Proteksi Ujian + 1 Tombol Mulai 2 Sesi -->
+          <div class="p-4 sm:p-5 rounded-2xl bg-slate-900 text-white flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div class="space-y-1">
+              <p class="text-sm font-bold flex items-center gap-2 text-amber-300">
+                <i data-lucide="video" class="w-4 h-4 shrink-0"></i>
+                Wajib Aktifkan Kamera &amp; Proteksi Mode Ujian
+              </p>
+              <p class="text-xs text-slate-300 leading-relaxed">
+                Peserta <strong>wajib mengaktifkan kamera</strong> untuk memulai tes. Selama pengerjaan berlangsung, aktivitas &amp; kamera direkam otomatis di latar belakang, peserta tidak dapat keluar layar, dan hasil tes beserta rekaman aktivitas akan dikemas untuk dikirim ke pengawas.
+              </p>
+            </div>
+            <button id="btn-start-quiz" type="button" class="w-full sm:w-auto shrink-0 inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white font-bold text-sm shadow-md transition-colors">
+              <i data-lucide="play" class="w-4 h-4"></i>
+              <span>Mulai Psikotes (2 Sesi)</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 1.5: SESSION TRANSITION SCREEN ==================== -->
+    <section id="view-transition" class="hidden max-w-2xl mx-auto">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-7 sm:p-9 text-center space-y-5">
+        <div class="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto">
+          <i data-lucide="check-circle-2" class="w-8 h-8"></i>
+        </div>
+        <div class="space-y-2">
+          <span class="inline-block px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold">Sesi 1 Selesai Tersimpan</span>
+          <h2 class="text-2xl font-extrabold text-slate-900">Lanjut ke Sesi 2: Tes Hitungan</h2>
+          <p class="text-sm text-slate-600 leading-relaxed max-w-lg mx-auto">
+            Jawaban Sesi 1 (Psikotes Karakter) Anda sudah tersimpan. Ambil napas sejenak sebelum memulai <strong>Sesi 2: Tes Hitungan &amp; Numerik</strong> yang terdiri dari <strong>20 soal</strong> dengan batas waktu <strong>10 menit</strong>.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3 text-left max-w-md mx-auto pt-1">
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-center">
+            <p class="text-xs text-slate-500">Jumlah Soal</p>
+            <p class="text-base font-extrabold text-slate-900 mt-0.5">20 Soal</p>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-center">
+            <p class="text-xs text-slate-500">Waktu</p>
+            <p class="text-base font-extrabold text-amber-700 mt-0.5">10 Menit</p>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-center">
+            <p class="text-xs text-slate-500">Bobot</p>
+            <p class="text-base font-extrabold text-emerald-700 mt-0.5">5 Poin/Benar</p>
+          </div>
+        </div>
+
+        <div class="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
+          <button id="btn-begin-sesi2" type="button" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm transition-colors">
+            <i data-lucide="play" class="w-4 h-4"></i>
+            <span>Mulai Sesi 2 Sekarang (10 Menit)</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: QUIZ SCREEN (SHARED FOR SESI 1 & SESI 2) ==================== -->
+    <section id="view-quiz" class="hidden space-y-5">
+      <!-- Progress Bar Card -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm font-semibold text-slate-700 mb-2">
+          <span id="quiz-progress-text">Terjawab 0 dari 30 soal</span>
+          <span id="quiz-progress-percent" class="text-indigo-600">0%</span>
+        </div>
+        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+          <div id="quiz-progress-bar" class="h-full bg-indigo-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- Question Card -->
+        <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-7 space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span id="q-number-badge" class="px-3 py-1 rounded-lg bg-slate-900 text-white text-xs font-bold">Soal 1 / 30</span>
+              <span id="q-category-badge" class="px-3 py-1 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-100 text-xs font-semibold">Kategori</span>
+            </div>
+            <span id="q-participant-tag" class="text-xs font-medium text-slate-500 truncate max-w-[220px]"></span>
+          </div>
+
+          <h2 id="q-text" class="text-base sm:text-lg font-bold text-slate-900 leading-relaxed">
+            Memuat pertanyaan...
+          </h2>
+
+          <!-- Options Container -->
+          <div id="q-options" class="space-y-3"></div>
+
+          <!-- Navigation Footer -->
+          <div class="pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
+            <button id="btn-prev" type="button" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
+              <i data-lucide="chevron-left" class="w-4 h-4"></i>
+              <span>Sebelumnya</span>
+            </button>
+
+            <div class="flex items-center gap-2">
+              <button id="btn-next" type="button" class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition-colors">
+                <span>Selanjutnya</span>
+                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+              </button>
+              <button id="btn-finish" type="button" class="hidden inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition-colors">
+                <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                <span id="btn-finish-label">Selesai &amp; Hitung Nilai</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Question Navigator Sidebar -->
+        <aside class="lg:col-span-4 space-y-4">
+          <!-- Camera Proctoring Monitor Card -->
+          <div id="cam-monitor-card" class="bg-slate-900 rounded-2xl border border-slate-800 shadow-sm overflow-hidden text-white">
+            <div class="px-3.5 py-2.5 flex items-center justify-between bg-slate-950/60 border-b border-slate-800">
+              <div class="flex items-center gap-2 text-xs font-bold">
+                <span id="cam-rec-dot" class="w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse"></span>
+                <span id="cam-status-text">Kamera Pengawas Aktif</span>
+              </div>
+              <span class="text-[11px] text-rose-400 font-bold tracking-wider">● REC</span>
+            </div>
+            <div class="relative bg-black aspect-video w-full flex items-center justify-center overflow-hidden">
+              <video id="cam-preview-video" autoplay muted playsinline class="w-full h-full object-cover scale-x-[-1]"></video>
+              <div id="cam-fallback-overlay" class="hidden absolute inset-0 bg-slate-900/95 flex flex-col items-center justify-center p-4 text-center space-y-2">
+                <i data-lucide="video-off" class="w-6 h-6 text-rose-400"></i>
+                <p id="cam-fallback-msg" class="text-xs text-slate-300">Kamera terputus. Wajib aktifkan kembali kamera.</p>
+                <button id="btn-retry-cam-inline" type="button" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-[11px] font-semibold transition-colors">
+                  Aktifkan Kamera Kembali
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-slate-800">Navigasi Nomor Soal</h3>
+            <span id="nav-range-label" class="text-xs text-slate-500">1 – 30</span>
+          </div>
+
+          <div id="question-nav-grid" class="grid grid-cols-5 gap-1.5"></div>
+
+          <div class="pt-3 border-t border-slate-100 space-y-2 text-xs text-slate-600">
+            <div class="flex items-center gap-2">
+              <span class="w-3.5 h-3.5 rounded bg-indigo-600 inline-block"></span>
+              <span>Soal sedang dibuka</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="w-3.5 h-3.5 rounded bg-emerald-100 border border-emerald-400 inline-block"></span>
+              <span>Sudah dijawab</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="w-3.5 h-3.5 rounded bg-slate-100 border border-slate-300 inline-block"></span>
+              <span>Belum dijawab</span>
+            </div>
+          </div>
+
+          <button id="btn-finish-sidebar" type="button" class="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition-colors">
+            <i data-lucide="flag" class="w-3.5 h-3.5"></i>
+            <span id="btn-finish-sidebar-label">Akhiri Sesi &amp; Lihat Hasil</span>
+          </button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: RESULTS SCREEN ==================== -->
+    <section id="view-result" class="hidden space-y-6">
+      <!-- Top Action Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-3 no-print">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Hasil Psikotes Staff</h2>
+          <p id="res-meta" class="text-xs sm:text-sm text-slate-500 mt-0.5">Peserta &bull; Posisi &bull; Tanggal</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+
+          <button id="btn-copy-result" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition-colors">
+            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+            <span>Salin Ringkasan</span>
+          </button>
+          <button id="btn-export-csv" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition-colors">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            <span>Unduh CSV</span>
+          </button>
+          <button id="btn-print" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition-colors">
+            <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+            <span>Cetak / PDF</span>
+          </button>
+          <button id="btn-retake" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition-colors">
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+            <span>Mulai Baru</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Combined Score Banner (shown when both sessions are done) -->
+      <div id="res-combined-banner" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm p-5 print-break-inside-avoid">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="p-4 rounded-xl bg-indigo-50 border border-indigo-100">
+            <p class="text-xs font-bold text-indigo-700 uppercase tracking-wide">Sesi 1: Karakter</p>
+            <p id="comb-s1-score" class="text-2xl font-extrabold text-slate-900 mt-1 tabular-nums">0 / 100</p>
+            <p id="comb-s1-sub" class="text-xs text-slate-600 mt-0.5">0 / 120 poin</p>
+          </div>
+          <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-100">
+            <p class="text-xs font-bold text-emerald-700 uppercase tracking-wide">Sesi 2: Hitungan</p>
+            <p id="comb-s2-score" class="text-2xl font-extrabold text-slate-900 mt-1 tabular-nums">0 / 100</p>
+            <p id="comb-s2-sub" class="text-xs text-slate-600 mt-0.5">0 dari 20 benar</p>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-900 text-white">
+            <p class="text-xs font-bold text-slate-300 uppercase tracking-wide">Rata-Rata Gabungan</p>
+            <p id="comb-avg-score" class="text-2xl font-extrabold mt-1 tabular-nums">0 / 100</p>
+            <p id="comb-avg-sub" class="text-xs text-slate-300 mt-0.5">Nilai akhir 2 sesi</p>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Pengiriman Hasil Tes Otomatis (Satu Tombol Kirim, Tanpa Persiapan Tambahan) -->
+      <div id="res-email-card" class="bg-white rounded-2xl border-2 border-indigo-200 shadow-sm p-5 sm:p-6 no-print">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <div id="send-status-pill" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold">
+              <i data-lucide="file-check-2" class="w-3.5 h-3.5"></i>
+              <span id="send-status-pill-text">Siap Dikirim</span>
+            </div>
+            <h3 id="send-card-title" class="text-base font-bold text-slate-900">Kirim Hasil Psikotes</h3>
+            <p id="send-card-desc" class="text-xs text-slate-600 leading-relaxed">
+              Tekan tombol <strong>Kirim</strong> untuk mengirimkan laporan PDF hasil tes dan rekaman aktivitas secara langsung. Peserta tidak perlu melakukan pengaturan apa pun.
+            </p>
+          </div>
+          <button id="btn-send-report" type="button" class="w-full sm:w-auto shrink-0 inline-flex items-center justify-center gap-2 px-7 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 disabled:cursor-not-allowed text-white text-sm font-bold shadow-sm transition-colors">
+            <i data-lucide="send" class="w-4 h-4"></i>
+            <span id="btn-send-report-label">Kirim</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Session Result Tabs (visible when both sessions are done) -->
+      <div id="res-session-tabs" class="hidden flex items-center gap-2 border-b border-slate-200 pb-2 no-print">
+        <button id="tab-res-karakter" type="button" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-colors bg-indigo-600 text-white">
+          Hasil Sesi 1: Karakter (30 Soal)
+        </button>
+        <button id="tab-res-hitungan" type="button" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-colors bg-white text-slate-600 border border-slate-200 hover:bg-slate-50">
+          Hasil Sesi 2: Hitungan (20 Soal)
+        </button>
+      </div>
+
+      <!-- ==================== RESULT PANEL: SESI 1 KARAKTER ==================== -->
+      <div id="panel-res-karakter" class="space-y-6">
+        <!-- Score Summary Hero -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-7 print-break-inside-avoid">
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+            <div class="md:col-span-4 flex flex-col items-center justify-center text-center p-5 rounded-2xl bg-gradient-to-br from-indigo-700 to-blue-700 text-white">
+              <span class="text-xs uppercase tracking-wider font-semibold text-indigo-100">Total Skor Karakter</span>
+              <div class="mt-2 flex items-baseline gap-1">
+                <span id="res-total-score" class="text-5xl font-extrabold tabular-nums">0</span>
+                <span class="text-lg font-semibold text-indigo-200">/ 120</span>
+              </div>
+              <div class="mt-2 px-3 py-1 rounded-full bg-white/20 text-xs font-bold">
+                Konversi Skala 100: <span id="res-percent-score">0</span>
+              </div>
+            </div>
+
+            <div class="md:col-span-8 space-y-3">
+              <div class="flex flex-wrap items-center gap-2">
+                <span id="res-grade-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">Predikat</span>
+                <span id="res-dominant-badge" class="px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700">Kekuatan Utama: -</span>
+              </div>
+              <h3 id="res-title" class="text-xl font-bold text-slate-900">Profil Karakter</h3>
+              <p id="res-description" class="text-sm text-slate-600 leading-relaxed"></p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-100">
+                  <p class="text-xs font-bold text-emerald-800 uppercase tracking-wide">Aspek Terkuat</p>
+                  <p id="res-strength" class="text-sm font-semibold text-slate-800 mt-0.5">-</p>
+                </div>
+                <div class="p-3 rounded-xl bg-amber-50 border border-amber-100">
+                  <p class="text-xs font-bold text-amber-800 uppercase tracking-wide">Area Pengembangan</p>
+                  <p id="res-growth" class="text-sm font-semibold text-slate-800 mt-0.5">-</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Charts & Dimension Breakdown -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 print-break-inside-avoid">
+          <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+            <h3 class="text-sm font-bold text-slate-800 mb-4">Peta Radar 5 Dimensi Karakter</h3>
+            <div class="relative h-72 w-full">
+              <canvas id="radar-chart"></canvas>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+            <h3 class="text-sm font-bold text-slate-800 mb-4">Rincian Skor Per Dimensi</h3>
+            <div id="dimension-breakdown" class="space-y-4"></div>
+          </div>
+        </div>
+
+        <!-- Per-Question Detailed Score Table (Sesi 1) -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="p-5 sm:p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">Rekap Nilai Per Soal Karakter (Soal 1–30)</h3>
+              <p class="text-xs text-slate-500 mt-0.5">Menampilkan perolehan nilai per nomor soal (soal dan jawaban disembunyikan demi kerahasiaan tes).</p>
+            </div>
+            <div class="flex items-center gap-2 no-print">
+              <label for="filter-dimension" class="text-xs font-semibold text-slate-600">Filter Aspek:</label>
+              <select id="filter-dimension" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-medium bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="all">Semua Aspek (30 Soal)</option>
+                <option value="integritas">Integritas &amp; Kejujuran</option>
+                <option value="inisiatif">Inisiatif &amp; Sikap Kerja</option>
+                <option value="kerjasama">Kerja Sama &amp; Empati</option>
+                <option value="emosi">Ketahanan &amp; Pengendalian Emosi</option>
+                <option value="disiplin">Disiplin &amp; Orientasi Target</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-600 uppercase tracking-wider">
+                  <th class="py-3 px-4 w-20 text-center">No Soal</th>
+                  <th class="py-3 px-4">Aspek Karakter</th>
+                  <th class="py-3 px-4 w-36 text-center">Status</th>
+                  <th class="py-3 px-4 w-32 text-center">Nilai Soal</th>
+                </tr>
+              </thead>
+              <tbody id="result-question-table" class="divide-y divide-slate-100 text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== RESULT PANEL: SESI 2 HITUNGAN ==================== -->
+      <div id="panel-res-hitungan" class="hidden space-y-6">
+        <!-- Math Hero Summary -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-7 print-break-inside-avoid">
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+            <div class="md:col-span-4 flex flex-col items-center justify-center text-center p-5 rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white">
+              <span class="text-xs uppercase tracking-wider font-semibold text-emerald-100">Skor Tes Hitungan</span>
+              <div class="mt-2 flex items-baseline gap-1">
+                <span id="math-total-score" class="text-5xl font-extrabold tabular-nums">0</span>
+                <span class="text-lg font-semibold text-emerald-200">/ 100</span>
+              </div>
+              <div class="mt-2 px-3 py-1 rounded-full bg-white/20 text-xs font-bold">
+                Akurasi: <span id="math-accuracy">0%</span>
+              </div>
+            </div>
+
+            <div class="md:col-span-8 space-y-3">
+              <div class="flex flex-wrap items-center gap-2">
+                <span id="math-grade-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">Predikat Numerik</span>
+                <span id="math-duration-badge" class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">Durasi: -</span>
+              </div>
+              <h3 id="math-title" class="text-xl font-bold text-slate-900">Evaluasi Kemampuan Numerik Staff</h3>
+              <p id="math-description" class="text-sm text-slate-600 leading-relaxed"></p>
+              <div class="grid grid-cols-3 gap-3 pt-1">
+                <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-100 text-center">
+                  <p class="text-xs font-bold text-emerald-700 uppercase">Benar</p>
+                  <p id="math-count-correct" class="text-xl font-extrabold text-emerald-800 mt-0.5 tabular-nums">0</p>
+                </div>
+                <div class="p-3 rounded-xl bg-rose-50 border border-rose-100 text-center">
+                  <p class="text-xs font-bold text-rose-700 uppercase">Salah</p>
+                  <p id="math-count-wrong" class="text-xl font-extrabold text-rose-800 mt-0.5 tabular-nums">0</p>
+                </div>
+                <div class="p-3 rounded-xl bg-slate-100 border border-slate-200 text-center">
+                  <p class="text-xs font-bold text-slate-600 uppercase">Kosong</p>
+                  <p id="math-count-empty" class="text-xl font-extrabold text-slate-800 mt-0.5 tabular-nums">0</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Math Category Chart & Breakdown -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 print-break-inside-avoid">
+          <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+            <h3 class="text-sm font-bold text-slate-800 mb-4">Akurasi Per Kategori Hitungan (%)</h3>
+            <div class="relative h-64 w-full">
+              <canvas id="math-bar-chart"></canvas>
+            </div>
+          </div>
+          <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+            <h3 class="text-sm font-bold text-slate-800 mb-4">Rincian Skor Per Kategori</h3>
+            <div id="math-category-breakdown" class="space-y-4"></div>
+          </div>
+        </div>
+
+        <!-- Per-Question Math Table (1-20) -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="p-5 sm:p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">Rekap Nilai Per Soal Hitungan (Soal 1–20)</h3>
+              <p class="text-xs text-slate-500 mt-0.5">Setiap jawaban benar bernilai 5 poin (soal, jawaban, dan kunci disembunyikan demi kerahasiaan tes).</p>
+            </div>
+            <div class="flex items-center gap-2 no-print">
+              <label for="filter-math-cat" class="text-xs font-semibold text-slate-600">Filter Kategori:</label>
+              <select id="filter-math-cat" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-medium bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <option value="all">Semua Kategori (20 Soal)</option>
+                <option value="aritmatika">Aritmatika Campuran</option>
+                <option value="persentase">Persentase &amp; Harga</option>
+                <option value="operasional">Kasir &amp; Stok Operasional</option>
+                <option value="deret">Deret &amp; Pola Angka</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-600 uppercase tracking-wider">
+                  <th class="py-3 px-4 w-20 text-center">No Soal</th>
+                  <th class="py-3 px-4">Kategori</th>
+                  <th class="py-3 px-4 w-36 text-center">Status</th>
+                  <th class="py-3 px-4 w-32 text-center">Nilai</th>
+                </tr>
+              </thead>
+              <tbody id="result-math-table" class="divide-y divide-slate-100 text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- In-page Confirmation Modal (for unanswered questions) -->
+  <div id="modal-confirm" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 space-y-4">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Masih Ada Soal Belum Dijawab</h3>
+          <p id="modal-unanswered-text" class="text-sm text-slate-600 mt-1"></p>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button id="btn-modal-go-unanswered" type="button" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition-colors">
+          Lengkapi Soal Kosong
+        </button>
+        <button id="btn-modal-force-finish" type="button" class="px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition-colors">
+          Tetap Lanjutkan
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Exam Lock Violation Modal (Anti-Exit Protection) -->
+  <div id="modal-lock-warning" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border-2 border-rose-500 space-y-4">
+      <div class="flex items-start gap-3">
+        <div class="w-11 h-11 rounded-full bg-rose-100 text-rose-700 flex items-center justify-center shrink-0">
+          <i data-lucide="shield-alert" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <span class="inline-block px-2 py-0.5 rounded bg-rose-100 text-rose-700 text-[11px] font-bold uppercase tracking-wide">Peringatan Proteksi Ujian</span>
+          <h3 class="text-base font-extrabold text-slate-900 mt-1">Dilarang Keluar Saat Pengerjaan Soal!</h3>
+          <p id="modal-lock-reason" class="text-sm text-slate-600 mt-1 leading-relaxed">
+            Sistem mendeteksi Anda mencoba keluar dari halaman ujian, berpindah tab, atau menutup layar penuh.
+          </p>
+        </div>
+      </div>
+      <div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 font-semibold flex items-center justify-between">
+        <span>Total Pelanggaran Tercatat:</span>
+        <span id="modal-lock-count" class="px-2 py-0.5 rounded-md bg-rose-600 text-white font-extrabold tabular-nums">1x</span>
+      </div>
+      <p class="text-xs text-slate-500">
+        Waktu ujian tetap berjalan dan catatan pelanggaran ini akan tampil otomatis pada laporan hasil akhir Anda.
+      </p>
+      <button id="btn-modal-lock-resume" type="button" class="w-full py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold shadow-sm transition-colors">
+        Kembali ke Pengerjaan Soal
+      </button>
+    </div>
+  </div>
+
+  <!-- Mandatory Camera Requirement Modal -->
+  <div id="modal-camera-error" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border-2 border-rose-500 space-y-4">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-full bg-rose-100 text-rose-700 flex items-center justify-center shrink-0">
+          <i data-lucide="camera-off" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <span class="inline-block px-2 py-0.5 rounded bg-rose-100 text-rose-700 text-[11px] font-bold uppercase tracking-wide">Kamera Wajib Aktif</span>
+          <h3 class="text-base font-bold text-slate-900 mt-1">Tidak Dapat Memulai Tanpa Kamera</h3>
+          <p id="modal-camera-error-text" class="text-sm text-slate-600 mt-1 leading-relaxed">
+            Psikotes ini mewajibkan kamera depan aktif selama pengerjaan soal. Silakan berikan izin kamera pada browser Anda lalu coba lagi.
+          </p>
+        </div>
+      </div>
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-2 pt-2">
+        <button id="btn-modal-cam-close" type="button" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition-colors">
+          Tutup
+        </button>
+        <button id="btn-modal-cam-retry" type="button" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition-colors">
+          Izinkan &amp; Aktifkan Kamera
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 px-4 py-3 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-lg flex items-center gap-2 no-print">
+    <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i>
+    <span id="toast-message">Berhasil</span>
+  </div>
+
+  <script>
+    // ==================== KONSTANTA & DATA SESI 1 (KARAKTER: 30 SOAL, 20 MENIT) ====================
+    const MAX_PER_DIM = 24;
+    const MAX_TOTAL_SCORE = 120;
+    const DURATION_KARAKTER_SEC = 20 * 60; // 20 menit
+    const DURATION_HITUNGAN_SEC = 10 * 60; // 10 menit
+    const MATH_POINTS_PER_Q = 5;
+
+    const DIMENSIONS = {
+      integritas: {
+        id: 'integritas',
+        name: 'Integritas & Kejujuran',
+        short: 'Integritas',
+        color: '#4f46e5',
+        bgClass: 'bg-indigo-50 text-indigo-700 border-indigo-100',
+        barClass: 'bg-indigo-600',
+        maxScore: MAX_PER_DIM
+      },
+      inisiatif: {
+        id: 'inisiatif',
+        name: 'Inisiatif & Sikap Kerja',
+        short: 'Inisiatif & Sikap',
+        color: '#2563eb',
+        bgClass: 'bg-blue-50 text-blue-700 border-blue-100',
+        barClass: 'bg-blue-600',
+        maxScore: MAX_PER_DIM
+      },
+      kerjasama: {
+        id: 'kerjasama',
+        name: 'Kerja Sama & Empati',
+        short: 'Kerja Sama',
+        color: '#059669',
+        bgClass: 'bg-emerald-50 text-emerald-700 border-emerald-100',
+        barClass: 'bg-emerald-600',
+        maxScore: MAX_PER_DIM
+      },
+      emosi: {
+        id: 'emosi',
+        name: 'Ketahanan & Pengendalian Emosi',
+        short: 'Ketahanan Emosi',
+        color: '#d97706',
+        bgClass: 'bg-amber-50 text-amber-700 border-amber-100',
+        barClass: 'bg-amber-500',
+        maxScore: MAX_PER_DIM
+      },
+      disiplin: {
+        id: 'disiplin',
+        name: 'Disiplin & Orientasi Target',
+        short: 'Disiplin & Target',
+        color: '#9333ea',
+        bgClass: 'bg-purple-50 text-purple-700 border-purple-100',
+        barClass: 'bg-purple-600',
+        maxScore: MAX_PER_DIM
+      }
+    };
+
+    const QUESTIONS = [
+      // 1-6: Integritas & Kejujuran
+      {
+        id: 1,
+        dim: 'integritas',
+        text: 'Saat menghitung uang setoran harian di akhir shift, Anda menemukan kelebihan Rp35.000 yang tidak tercatat di struk. Rekan satu shift mengusulkan uang itu disimpan saja di laci kasir sebagai dana cadangan kalau suatu hari ada selisih kurang. Apa tindakan Anda?',
+        options: [
+          { label: 'A', text: 'Menyimpannya sementara di amplop terpisah di laci kasir dan mencatatnya di buku pribadi agar aman jika sewaktu-waktu ada pelanggan yang kembali.', score: 2, note: 'Niat hati-hati namun melanggar prosedur pencatatan keuangan resmi' },
+          { label: 'B', text: 'Tetap melaporkan kelebihan uang tersebut sesuai nominal sebenarnya dalam berita acara tutup shift dan menyerahkannya sesuai prosedur perusahaan.', score: 4, note: 'Integritas finansial tinggi & patuh penuh pada SOP' },
+          { label: 'C', text: 'Mengecek ulang transaksi hari itu dulu; jika tidak ketemu sumbernya, menyerahkannya ke rekan senior untuk diputuskan penggunaannya.', score: 3, note: 'Cukup jujur namun menggeser keputusan pelaporan ke orang lain' },
+          { label: 'D', text: 'Menyetujui usul rekan karena selisih kurang di shift lain memang sering terjadi dan dana cadangan itu hanya dipakai untuk kepentingan kerja.', score: 1, note: 'Merasionalisasi penyimpangan prosedur kas demi kenyamanan tim' }
+        ]
+      },
+      {
+        id: 2,
+        dim: 'integritas',
+        text: 'Anda tidak sengaja menjatuhkan dan merusak kemasan satu produk bernilai cukup mahal di gudang saat sedang sendiri. Kerusakannya ada di bagian belakang sehingga masih bisa dipajang di rak dan kemungkinan besar tidak akan langsung disadari siapa pun.',
+        options: [
+          { label: 'A', text: 'Memisahkan produk tersebut ke area barang rusak, mencatatnya di formulir barang rusak/retur, dan langsung melaporkan kejadian sebenarnya ke atasan shift.', score: 4, note: 'Jujur, berani bertanggung jawab & menjaga standar mutu produk' },
+          { label: 'B', text: 'Menaruhnya di rak bagian paling belakang dulu sambil melihat apakah masih layak jual atau akan dikembalikan saat pengecekan rutin.', score: 1, note: 'Menutupi kesalahan pribadi & berisiko merugikan pelanggan/perusahaan' },
+          { label: 'C', text: 'Memisahkan produk ke area barang rusak tanpa menyebut bahwa Anda yang menjatuhkannya agar proses administrasi lebih cepat.', score: 2, note: 'Menyelamatkan mutu produk namun menghindari akuntabilitas pribadi' },
+          { label: 'D', text: 'Melaporkan ke rekan gudang yang lebih senior terlebih dahulu untuk meminta saran apakah kerusakan sekecil itu perlu dicatat atau tidak.', score: 3, note: 'Beritikad baik namun ragu mengambil tanggung jawab langsung' }
+        ]
+      },
+      {
+        id: 3,
+        dim: 'integritas',
+        text: 'Seorang pelanggan tetap yang sangat ramah dan sering berbelanja dalam jumlah besar memaksa memberi Anda uang tip Rp50.000 sebagai ucapan terima kasih karena Anda membantunya membawakan barang ke parkiran. Aturan perusahaan melarang menerima tip, tetapi saat itu di area parkir tidak ada CCTV maupun rekan lain.',
+        options: [
+          { label: 'A', text: 'Menolak dengan sopan sambil tersenyum, menjelaskan bahwa pelayanan tersebut memang tugas Anda dan perusahaan melarang menerima tip, lalu mendoakan agar ia nyaman berbelanja lagi.', score: 4, note: 'Menjaga aturan perusahaan secara konsisten tanpa pengawasan' },
+          { label: 'B', text: 'Menerimanya demi menghormati niat baik pelanggan agar ia tidak tersinggung, lalu memasukkan uang tersebut ke kotak amal di luar jam kerja.', score: 2, note: 'Tetap melanggar kebijakan meski tidak digunakan untuk kepentingan pribadi' },
+          { label: 'C', text: 'Menerimanya lalu langsung membelikannya makanan/minuman untuk seluruh rekan satu shift agar tidak dinikmati sendiri.', score: 1, note: 'Berkompromi terhadap aturan dengan dalih berbagi bersama tim' },
+          { label: 'D', text: 'Menerimanya sementara karena pelanggan terburu-buru masuk mobil, lalu langsung melaporkannya ke atasan shift untuk ditindaklanjuti sesuai aturan.', score: 3, note: 'Transparan ke atasan meski kurang tegas menolak sejak awal' }
+        ]
+      },
+      {
+        id: 4,
+        dim: 'integritas',
+        text: 'Saat input data harian menjelang jam pulang, Anda menyadari ada dua data yang terlewat di hari kemarin. Jika Anda mengakuinya sekarang, catatan ketelitian individu Anda bulan ini akan berkurang; jika Anda menyelipkannya ke laporan hari ini, total mingguan tetap terlihat cocok.',
+        options: [
+          { label: 'A', text: 'Menyelipkannya ke laporan hari ini karena total angka mingguan akhirnya tetap sama dan tidak menimbulkan kerugian finansial.', score: 1, note: 'Memanipulasi periode data demi menjaga penilaian pribadi' },
+          { label: 'B', text: 'Melaporkan keterlambatan input tersebut apa adanya ke atasan dan menandai dua data tersebut sebagai susulan dari tanggal kemarin agar jejak audit tetap akurat.', score: 4, note: 'Jujur terhadap akurasi data meski berdampak pada penilaian pribadi' },
+          { label: 'C', text: 'Menyelipkannya hari ini namun memberi tanda kecil di catatan pribadi agar bisa menjelaskan jika suatu saat ditanyakan.', score: 2, note: 'Kurang transparan & tetap menyamarkan kesalahan' },
+          { label: 'D', text: 'Menunggu hingga rapat evaluasi mingguan untuk menyampaikan bahwa ada dua data yang masuk terlambat tanpa merinci penyebabnya.', score: 3, note: 'Cukup mau melapor namun menunda koreksi dan kurang terbuka' }
+        ]
+      },
+      {
+        id: 5,
+        dim: 'integritas',
+        text: 'Rekan kerja dekat Anda sedang izin ke luar area kerja selama 40 menit untuk urusan pribadi tanpa melapor ke atasan, dan menitip pesan kepada Anda: "Kalau supervisor mencari, bilang saja saya sedang mengecek barang di gudang belakang." Tidak lama kemudian supervisor benar-benar menanyakan keberadaannya.',
+        options: [
+          { label: 'A', text: 'Menjawab bahwa ia sedang di gudang belakang sekali ini saja agar tidak merusak pertemanan, lalu menegurnya keras saat ia kembali.', score: 1, note: 'Berbohong kepada atasan demi melindungi pelanggaran rekan' },
+          { label: 'B', text: 'Menjawab jujur bahwa Anda tidak melihatnya di area kerja saat ini dan menyarankan supervisor menghubunginya langsung, tanpa melebih-lebihkan cerita.', score: 4, note: 'Menjaga kejujuran secara proporsional tanpa menjatuhkan rekan secara berlebihan' },
+          { label: 'C', text: 'Mengatakan bahwa Anda belum mengecek keberadaannya dan menawarkan diri untuk memanggilnya dulu sambil buru-buru mengirim pesan agar ia segera kembali.', score: 2, note: 'Berusaha mengulur waktu untuk menutupi ketidakhadiran rekan' },
+          { label: 'D', text: 'Langsung menceritakan ke supervisor bahwa ia pergi keluar tanpa izin sekaligus menyebutkan kebiasaannya yang sering terlambat.', score: 3, note: 'Jujur namun kurang menjaga objektivitas dengan menambah penilaian personal' }
+        ]
+      },
+      {
+        id: 6,
+        dim: 'integritas',
+        text: 'Anda mengetahui bahwa salah satu rekan senior sering membawa pulang sisa perlengkapan operasional kecil (seperti lakban, pulpen, atau kantong kemasan) untuk keperluan rumah tangga karena menganggap nilainya sepele dan stok kantor melimpah. Bagaimana sikap Anda?',
+        options: [
+          { label: 'A', text: 'Fokus menjaga diri sendiri agar tidak ikut melakukannya karena merasa belum berwenang menegur rekan yang lebih senior.', score: 2, note: 'Menjaga integritas pribadi namun pasif terhadap penyimpangan di sekitar' },
+          { label: 'B', text: 'Mengingatkannya secara halus dan personal bahwa perlengkapan tersebut tercatat sebagai aset operasional, dan bila berlanjut tetap melaporkannya melalui jalur atasan secara objektif.', score: 4, note: 'Konsisten menjaga aset perusahaan dengan cara yang beretika dan berani' },
+          { label: 'C', text: 'Menyindirnya secara bercanda di depan rekan lain agar ia sadar bahwa kebiasaannya sudah diketahui banyak orang.', score: 1, note: 'Pendekatan tidak profesional & berisiko memicu konflik personal' },
+          { label: 'D', text: 'Langsung mencatat kejadian tersebut dan melaporkannya ke atasan tanpa pernah berbicara atau memastikan situasinya dulu.', score: 3, note: 'Patuh pada aturan namun melewatkan komunikasi personal yang konstruktif' }
+        ]
+      },
+      // 7-12: Inisiatif & Sikap Kerja
+      {
+        id: 7,
+        dim: 'inisiatif',
+        text: 'Saat area kerja sedang sangat ramai dan supervisor sedang menangani urusan mendadak di luar, mesin/peralatan utama di bagian Anda mendadak error. Antrean mulai memanjang dan rekan lain terlihat bingung menunggu instruksi. Apa langkah pertama Anda?',
+        options: [
+          { label: 'A', text: 'Segera menghubungi supervisor berkali-kali dan menahan antrean sementara sampai mendapat arahan resmi agar tidak salah prosedur.', score: 2, note: 'Patuh prosedur namun pasif saat situasi membutuhkan respons cepat' },
+          { label: 'B', text: 'Mengaktifkan prosedur cadangan/manual sesuai standar yang berlaku untuk mengurai antrean, menginformasikan estimasi waktu ke pelanggan dengan tenang, sambil mengirim laporan singkat ke supervisor.', score: 4, note: 'Sigap, solutif, tetap dalam koridor prosedur & komunikatif' },
+          { label: 'C', text: 'Mencoba membongkar atau mengatur ulang sistem peralatan sendiri meski belum pernah dilatih agar masalah bisa cepat selesai.', score: 1, note: 'Inisiatif berisiko tinggi yang dapat memperparah kerusakan' },
+          { label: 'D', text: 'Mengalihkan seluruh pelanggan ke loket/bagian rekan lain sambil Anda menunggu peralatan kembali normal.', score: 3, note: 'Cukup cepat mengurai antrean namun belum mengupayakan solusi di bagian sendiri' }
+        ]
+      },
+      {
+        id: 8,
+        dim: 'inisiatif',
+        text: 'Anda menemukan cara penataan barang/berkas yang jauh lebih cepat dicari dibandingkan susunan lama, tetapi rekan satu bagian sudah terbiasa dengan pola lama selama bertahun-tahun. Apa yang Anda lakukan?',
+        options: [
+          { label: 'A', text: 'Langsung mengubah susunan di seluruh area pada saat shift sepi agar besok rekan lain langsung merasakan kemudahannya.', score: 1, note: 'Inisiatif sepihak tanpa koordinasi yang berisiko membingungkan tim' },
+          { label: 'B', text: 'Mencatat perbandingan waktu pencarian dan kerapiannya, lalu mengusulkan uji coba terbatas di satu rak/bagian terlebih dahulu kepada atasan dan rekan tim.', score: 4, note: 'Inisiatif terukur, berbasis bukti & menghargai koordinasi tim' },
+          { label: 'C', text: 'Menerapkan cara baru tersebut khusus di meja/area kerja Anda sendiri tanpa mengubah area bersama agar tidak menimbulkan perdebatan.', score: 3, note: 'Adaptif secara pribadi namun belum memberi dampak perbaikan bersama' },
+          { label: 'D', text: 'Tetap mengikuti pola lama sepenuhnya karena sebagai staff pelaksana tugas utama adalah mengikuti kebiasaan yang sudah ada.', score: 2, note: 'Patuh namun minim dorongan perbaikan kerja' }
+        ]
+      },
+      {
+        id: 9,
+        dim: 'inisiatif',
+        text: 'Anda melihat lantai di lorong utama agak licin karena tetesan air dari barang pelanggan, padahal tugas kebersihan bukan tanggung jawab bagian Anda dan petugas kebersihan sedang istirahat. Sementara itu Anda sendiri sedang membawa barang untuk dirapikan.',
+        options: [
+          { label: 'A', text: 'Meletakkan barang Anda sejenak di tempat aman, memasang tanda peringatan atau segera mengelap area licin tersebut agar tidak ada yang terpeleset, lalu mengabari petugas terkait.', score: 4, note: 'Kepedulian keselamatan & inisiatif melampaui batas deskripsi tugas' },
+          { label: 'B', text: 'Menyelesaikan penataan barang Anda dulu karena sedang dikejar target, baru setelah itu menghubungi petugas kebersihan lewat grup kerja.', score: 2, note: 'Menunda pencegahan risiko keselamatan demi rutinitas pribadi' },
+          { label: 'C', text: 'Langsung mengirim pesan di grup agar petugas kebersihan segera membersihkan lorong tersebut begitu selesai istirahat.', score: 3, note: 'Cukup peduli namun belum mengambil langkah pengamanan langsung' },
+          { label: 'D', text: 'Hanya mengingatkan pelanggan yang kebetulan melintas di dekat Anda agar berhati-hati melewati lorong tersebut.', score: 1, note: 'Solusi sangat sementara & tidak menyelesaikan sumber bahaya' }
+        ]
+      },
+      {
+        id: 10,
+        dim: 'inisiatif',
+        text: 'Atasan memberi Anda tugas tambahan baru yang belum pernah Anda kerjakan sebelumnya dengan penjelasan singkat karena ia sedang terburu-buru. Setelah mencoba 15 menit, Anda masih ragu pada dua detail teknis penting.',
+        options: [
+          { label: 'A', text: 'Mencari panduan SOP/contoh file periode sebelumnya terlebih dahulu, menyusun daftar pertanyaan spesifik atas 2 detail yang masih ragu, lalu mengonfirmasinya secara ringkas ke atasan atau rekan berpengalaman.', score: 4, note: 'Mandiri, proaktif belajar & efisien saat meminta klarifikasi' },
+          { label: 'B', text: 'Langsung menelepon atau mendatangi atasan berkali-kali menanyakan langkah demi langkah agar tidak terjadi kesalahan sedikit pun.', score: 2, note: 'Hati-hati namun kurang mandiri dalam mencari referensi dasar' },
+          { label: 'C', text: 'Mengerjakan semuanya berdasarkan perkiraan logis sendiri sampai tuntas baru menyerahkannya agar tidak mengganggu atasan yang sibuk.', score: 1, note: 'Berisiko menghasilkan pekerjaan salah karena enggan mengonfirmasi detail krusial' },
+          { label: 'D', text: 'Menunda pengerjaan tugas tersebut sampai atasan kembali senggang keesokan harinya agar bisa dijelaskan ulang dari awal.', score: 3, note: 'Menghindari kesalahan namun pasif dan berisiko menghambat tenggat' }
+        ]
+      },
+      {
+        id: 11,
+        dim: 'inisiatif',
+        text: 'Menjelang pergantian shift, Anda menyadari stok bahan pendukung (seperti kertas struk/plastik/formulir) hampir habis dan kemungkinan tidak cukup untuk shift berikutnya. Namun jika Anda mengambil stok ke gudang sekarang, jam pulang Anda akan mundur sekitar 10 menit.',
+        options: [
+          { label: 'A', text: 'Meninggalkan catatan kecil di meja kerja agar petugas shift berikutnya langsung mengambil stok sebelum mulai melayani.', score: 2, note: 'Cukup informatif namun membebankan kesiapan kerja ke shift berikutnya' },
+          { label: 'B', text: 'Menyempatkan diri mengisi ulang stok secukupnya untuk awal shift berikutnya dan memberitahu rekan shift berikutnya mengenai sisa stok di gudang.', score: 4, note: 'Rasa memiliki tinggi & menjaga kelancaran serah terima operasional' },
+          { label: 'C', text: 'Langsung pulang tepat waktu karena selama shift Anda stok masih mencukupi dan pengisian ulang adalah bagian persiapan shift berikutnya.', score: 1, note: 'Berpikir sempit hanya pada batas jam kerja pribadi' },
+          { label: 'D', text: 'Mengirim pesan ke rekan shift berikutnya 15 menit sebelumnya agar ia datang lebih awal untuk mengambil stok sendiri.', score: 3, note: 'Cukup peduli kelancaran namun belum mengambil inisiatif membantu langsung' }
+        ]
+      },
+      {
+        id: 12,
+        dim: 'inisiatif',
+        text: 'Anda memperhatikan selama seminggu terakhir beberapa pelanggan sering menanyakan produk/layanan tertentu yang sebenarnya tersedia, tetapi letaknya tersembunyi atau informasinya kurang jelas. Hal ini tidak termasuk dalam target penilaian pribadi Anda.',
+        options: [
+          { label: 'A', text: 'Cukup melayani dengan ramah setiap kali ada pelanggan yang bertanya dan mengantarkannya langsung ke lokasi barang/layanan tersebut.', score: 3, note: 'Pelayanan personal baik namun belum menyelesaikan akar masalah berulang' },
+          { label: 'B', text: 'Mencatat frekuensi pertanyaan tersebut dan mengusulkan ke atasan agar papan penunjuk atau penempatan informasi diperjelas sehingga pelanggan lebih mudah menemukan sendiri.', score: 4, note: 'Berpikir sistemik, peka terhadap kebutuhan pelanggan & proaktif memberi masukan' },
+          { label: 'C', text: 'Membuat tulisan tangan sementara sendiri di kertas lalu menempelkannya di rak tanpa izin agar pelanggan cepat melihat.', score: 2, note: 'Ada inisiatif namun melanggar standar tampilan dan tanpa koordinasi' },
+          { label: 'D', text: 'Membiarkannya karena penataan tata letak dan informasi sepenuhnya merupakan kewenangan tim lain.', score: 1, note: 'Pasif & membatasi kepedulian hanya pada tugas tertulis' }
+        ]
+      },
+      // 13-18: Kerja Sama & Empati
+      {
+        id: 13,
+        dim: 'kerjasama',
+        text: 'Salah satu rekan satu shift yang baru masuk kerja minggu lalu melakukan kesalahan input yang membuat antrean menjadi lambat. Beberapa pelanggan mulai mengeluh dan rekan lain tampak kesal kepadanya. Apa sikap Anda?',
+        options: [
+          { label: 'A', text: 'Segera membantu memecah antrean atau mendampinginya sebentar memperbaiki input dengan tenang tanpa menyalahkannya di depan pelanggan, lalu membimbing ulang caranya saat situasi mereda.', score: 4, note: 'Solidaritas tinggi, empatik & menjaga citra tim di depan pelanggan' },
+          { label: 'B', text: 'Langsung mengambil alih posisinya sepenuhnya dan memintanya mundur dulu ke belakang agar antrean cepat normal.', score: 2, note: 'Cepat menyelesaikan antrean namun dapat menjatuhkan kepercayaan diri staf baru' },
+          { label: 'C', text: 'Tetap fokus melayani antrean di jalur Anda secepat mungkin sambil berharap supervisor segera turun membantu staf baru tersebut.', score: 3, note: 'Profesional di tugas sendiri namun kurang proaktif merangkul rekan baru' },
+          { label: 'D', text: 'Mengingatkannya dengan suara agak tegas saat itu juga agar ia lebih teliti membaca layar sebelum menekan tombol simpan.', score: 1, note: 'Kurang empati & mempermalukan rekan di depan umum' }
+        ]
+      },
+      {
+        id: 14,
+        dim: 'kerjasama',
+        text: 'Rekan kerja meminta bertukar jadwal libur mendadak karena ada keperluan keluarga mendesak, padahal Anda sudah merencanakan acara santai bersama teman di hari libur tersebut. Jika Anda menolak, ia harus mengajukan izin tidak masuk dan shift besok akan kekurangan orang.',
+        options: [
+          { label: 'A', text: 'Menimbang urgensi kebutuhan rekan; jika rencana pribadi Anda masih bisa digeser, bersedia bertukar jadwal dengan kesepakatan penggantian hari libur yang jelas dan disetujui atasan.', score: 4, note: 'Empati tinggi, fleksibel & tetap menjaga kejelasan administrasi jadwal' },
+          { label: 'B', text: 'Langsung menolak dengan sopan karena jadwal sudah ditetapkan sejak awal bulan dan Anda juga berhak menjaga waktu istirahat pribadi.', score: 2, note: 'Tegas pada hak pribadi namun kurang fleksibel menghadapi situasi darurat rekan' },
+          { label: 'C', text: 'Menyetujui pertukaran jadwal secara diam-diam antar berdua saja tanpa melapor ke atasan agar prosesnya tidak ribet.', score: 1, note: 'Membantu rekan tetapi melanggar prosedur pencatatan shift resmi' },
+          { label: 'D', text: 'Menyarankan ia mencari rekan lain dulu; jika benar-benar tidak ada yang bisa baru Anda pertimbangkan kembali.', score: 3, note: 'Cukup terbuka membantu namun terkesan menunda dukungan di situasi darurat' }
+        ]
+      },
+      {
+        id: 15,
+        dim: 'kerjasama',
+        text: 'Ada rekan kerja di bagian Anda yang dikenal sulit diajak berkomunikasi dan sering menolak membantu tugas bersama dengan alasan sibuk. Suatu hari, ia justru kewalahan menghadapi tumpukan pekerjaan di bagiannya sementara pekerjaan Anda sudah hampir selesai.',
+        options: [
+          { label: 'A', text: 'Membiarkannya menyelesaikan sendiri agar ia merasakan pentingnya saling membantu dalam tim.', score: 1, note: 'Menyimpan dendam personal & mengorbankan kinerja tim' },
+          { label: 'B', text: 'Tetap menawarkan bantuan pada bagian yang bisa Anda kerjakan agar target unit hari itu tidak terhambat, lalu membangun komunikasi yang lebih terbuka setelah selesai.', score: 4, note: 'Dewasa, mengutamakan kepentingan tim & mencairkan hambatan relasi dengan contoh nyata' },
+          { label: 'C', text: 'Menunggu hingga ia meminta bantuan secara langsung atau sampai atasan memerintahkan Anda membantunya.', score: 2, note: 'Pasif & membiarkan hubungan kerja tetap kaku' },
+          { label: 'D', text: 'Membantunya sekadarnya saja sambil mengingatkan bahwa lain kali ia juga perlu membantu saat rekan lain sibuk.', score: 3, note: 'Mau membantu namun disertai nada menyindir yang kurang konstruktif' }
+        ]
+      },
+      {
+        id: 16,
+        dim: 'kerjasama',
+        text: 'Saat pembagian tugas harian, Anda merasa rekan kerja Anda mendapat bagian yang lebih ringan sementara Anda sudah dua hari berturut-turut mendapat tugas fisik/operasional yang lebih berat. Bagaimana Anda menyikapinya?',
+        options: [
+          { label: 'A', text: 'Tetap menyelesaikan tugas hari ini dengan baik, lalu setelah jam sibuk berbicara secara tenang dan objektif kepada atasan mengenai usulan rotasi tugas agar beban kerja lebih merata.', score: 4, note: 'Profesional, konstruktif & menyelesaikan ketimpangan lewat jalur yang tepat' },
+          { label: 'B', text: 'Membicarakannya dengan rekan-rekan lain di ruang istirahat untuk memastikan apakah mereka juga merasa pembagian tugas tidak adil.', score: 1, note: 'Memicu gosip internal tanpa menyelesaikan masalah' },
+          { label: 'C', text: 'Menerima dan mengerjakannya dalam diam terus-menerus meski dalam hati mulai merasa lelah dan kesal.', score: 3, note: 'Patuh namun memendam masalah yang berisiko menurunkan kinerja jangka panjang' },
+          { label: 'D', text: 'Langsung meminta rekan tersebut bertukar sebagian tugas di tempat agar bebannya terasa seimbang hari itu juga.', score: 2, note: 'Berinisiatif namun berisiko menimbulkan gesekan tanpa koordinasi atasan' }
+        ]
+      },
+      {
+        id: 17,
+        dim: 'kerjasama',
+        text: 'Bagian gudang dan bagian depan (pelayanan/penjualan) saling menyalahkan di grup chat internal karena stok barang promo ternyata kosong saat pelanggan sudah antre. Anda berada di salah satu bagian tersebut dan mengetahui kedua pihak sama-sama memiliki andil keterlambatan informasi.',
+        options: [
+          { label: 'A', text: 'Membela bagian Anda dengan mengirimkan bukti chat bahwa bagian Anda sudah bekerja sesuai urutan agar tidak disalahkan.', score: 1, note: 'Memperpanjang debat defensif antar bagian' },
+          { label: 'B', text: 'Menghentikan perdebatan di grup dengan mengusulkan solusi cepat untuk pelanggan saat ini, lalu mengajak kedua bagian menyepakati format info stok cepat agar tidak terulang besok.', score: 4, note: 'Menjadi penengah solutif & fokus pada perbaikan lintas bagian' },
+          { label: 'C', text: 'Memilih tidak berkomentar apa pun di grup agar tidak ikut terseret dalam perdebatan yang memanas.', score: 2, note: 'Menghindari konflik namun tidak berkontribusi meredakan situasi' },
+          { label: 'D', text: 'Mengakui kekurangan di bagian Anda saja di grup chat sambil berharap bagian lain ikut introspeksi sendiri.', score: 3, note: 'Rendah hati namun belum mendorong penyelarasan sistem bersama' }
+        ]
+      },
+      {
+        id: 18,
+        dim: 'kerjasama',
+        text: 'Anda diminta membantu rekan dari bagian lain menyelesaikan tugas mendesak, padahal Anda memiliki trik cepat tersendiri sedangkan rekan tersebut ingin mengerjakannya dengan cara standar langkah demi langkah yang lebih lama.',
+        options: [
+          { label: 'A', text: 'Menjelaskan singkat bahwa cara cepat Anda tetap aman dan menanyakan apakah ia bersedia mencobanya; jika ia lebih yakin dengan cara standar sesuai SOP, Anda tetap menghormati dan mengikuti alurnya agar selaras.', score: 4, note: 'Komunikatif, menghargai peran rekan & menjaga keselarasan prosedur' },
+          { label: 'B', text: 'Langsung mengerjakan bagian Anda dengan cara cepat tanpa banyak diskusi agar pekerjaan cepat selesai.', score: 2, note: 'Efisien sendiri namun berisiko memicu ketidakcocokan hasil kerja tim' },
+          { label: 'C', text: 'Mengikuti caranya sepenuhnya tanpa memberi masukan apa pun meski Anda tahu ada cara yang jauh lebih efisien.', score: 3, note: 'Kooperatif namun kurang berbagi pengetahuan yang bermanfaat' },
+          { label: 'D', text: 'Menyarankan agar ia menyerahkan seluruh pekerjaan itu kepada Anda saja supaya selesai lebih cepat.', score: 1, note: 'Meremehkan kontribusi rekan & tidak membangun kolaborasi' }
+        ]
+      },
+      // 19-24: Ketahanan & Pengendalian Emosi
+      {
+        id: 19,
+        dim: 'emosi',
+        text: 'Seorang pelanggan marah-marah dengan suara keras di depan antrean karena barang yang dibelinya kemarin tidak bisa ditukar sesuai kebijakan retur. Padahal aturan tersebut sudah tertera jelas di struk dan bukan kesalahan Anda. Bagaimana respons Anda?',
+        options: [
+          { label: 'A', text: 'Tetap menjaga intonasi suara yang rendah dan tenang, mendengarkan keluhannya tanpa memotong, menunjukkan empati atas ketidaknyamanannya, lalu menjelaskan kebijakan retur secara jelas serta menawarkan opsi terbaik yang masih dimungkinkan.', score: 4, note: 'Pengendalian emosi sangat matang, empatik & tetap tegas pada aturan' },
+          { label: 'B', text: 'Menunjukkan tulisan aturan di struk secara tegas dan menyampaikan bahwa Anda hanya menjalankan aturan perusahaan sehingga tidak bisa berbuat apa-apa.', score: 2, note: 'Benar secara aturan namun terkesan kaku dan mudah memicu emosi pelanggan lebih tinggi' },
+          { label: 'C', text: 'Langsung meminta maaf berkali-kali dan segera memanggil atasan agar pelanggan tidak semakin membuat keributan di antrean.', score: 3, note: 'Cukup tenang namun kurang berupaya menenangkan situasi di lini depan lebih dulu' },
+          { label: 'D', text: 'Meminta pelanggan menurunkan nada bicaranya terlebih dahulu sebelum Anda bersedia melanjutkan penjelasan.', score: 1, note: 'Konfrontatif & berisiko memperburuk situasi pelayanan' }
+        ]
+      },
+      {
+        id: 20,
+        dim: 'emosi',
+        text: 'Supervisor menegur Anda dengan nada cukup keras di depan beberapa rekan karena hasil penataan/laporan Anda dianggap kurang rapi, padahal Anda baru saja menggantikan pekerjaan rekan yang mendadak sakit dengan waktu yang sangat mepet.',
+        options: [
+          { label: 'A', text: 'Menarik napas, menerima masukan tentang kerapian dengan sikap terbuka tanpa berdebat di tempat, lalu setelah suasana tenang menjelaskan konteks waktu mepet secara objektif agar ke depan pembagian waktunya lebih baik.', score: 4, note: 'Kematangan emosi tinggi, tidak defensif & komunikatif pada waktu yang tepat' },
+          { label: 'B', text: 'Langsung menjelaskan di hadapan semua orang bahwa Anda hanya menggantikan rekan yang sakit sehingga wajar jika belum sempurna.', score: 2, note: 'Defensif & berisiko terlihat mencari pembenaran di forum umum' },
+          { label: 'C', text: 'Mengangguk dan memperbaikinya dalam diam, namun merasa kecewa sehingga memilih tidak lagi menawarkan diri membantu menggantikan rekan di kemudian hari.', score: 1, note: 'Menyimpan sakit hati yang merusak semangat kerja tim' },
+          { label: 'D', text: 'Menerima teguran tanpa menjelaskan konteks apa pun sama sekali agar tidak terkesan membantah atasan.', score: 3, note: 'Mampu menahan emosi namun belum melatih komunikasi klarifikasi yang sehat' }
+        ]
+      },
+      {
+        id: 21,
+        dim: 'emosi',
+        text: 'Di hari yang sangat melelahkan karena lonjakan pengunjung/pekerjaan, sistem tiba-tiba melambat dan tiga orang sekaligus meminta bantuan Anda secara bersamaan dengan nada tidak sabar. Apa yang Anda lakukan?',
+        options: [
+          { label: 'A', text: 'Mengatur napas sejenak, menetapkan urutan prioritas dengan jelas, menyampaikan estimasi waktu singkat kepada masing-masing pihak dengan sopan, lalu mengeksekusi satu per satu tanpa panik.', score: 4, note: 'Stabilitas emosi & kontrol prioritas sangat baik di bawah tekanan tinggi' },
+          { label: 'B', text: 'Mencoba melayani ketiganya secara bersamaan agar tidak ada yang merasa diabaikan meski konsentrasi Anda terpecah.', score: 2, note: 'Niat baik namun rentan memicu kesalahan fatal karena panik' },
+          { label: 'C', text: 'Menyampaikan dengan nada tegas agar mereka mengantre dan tidak mendesak karena sistem memang sedang lambat.', score: 1, note: 'Tekanan stres meluap ke nada bicara yang kurang profesional' },
+          { label: 'D', text: 'Melayani pihak yang paling vokal terlebih dahulu agar suasana cepat tenang baru menangani dua lainnya.', score: 3, note: 'Cukup pragmatis namun kurang adil terhadap urutan prioritas' }
+        ]
+      },
+      {
+        id: 22,
+        dim: 'emosi',
+        text: 'Anda mengetahui rekan yang kinerjanya menurut Anda biasa saja justru terpilih mendapat apresiasi "Staff Terbaik Bulan Ini", padahal Anda merasa kontribusi dan lembur Anda bulan ini jauh lebih banyak. Bagaimana reaksi Anda?',
+        options: [
+          { label: 'A', text: 'Mengucapkan selamat secara tulus, lalu menanyakan secara profesional kepada atasan indikator penilaian apa yang masih perlu Anda tingkatkan agar peluang bulan depan lebih kuat.', score: 4, note: 'Sportif, bermental tumbuh & mengelola rasa kecewa secara konstruktif' },
+          { label: 'B', text: 'Tetap bekerja seperti biasa, tetapi mulai membatasi usaha ekstra karena merasa kerja keras tidak selalu dinilai objektif.', score: 1, note: 'Demotivasi pasif & menurunkan standar kerja karena perbandingan personal' },
+          { label: 'C', text: 'Mengucapkan selamat seadanya dan menanyakan kepada beberapa rekan lain apakah mereka tahu alasan rekan tersebut bisa terpilih.', score: 2, note: 'Rasa tidak puas berisiko memicu kecemburuan internal' },
+          { label: 'D', text: 'Menerima hasil tersebut dalam hati tanpa bertanya apa pun dan berusaha bekerja lebih keras lagi bulan depan.', score: 3, note: 'Cukup sportif namun belum menggali umpan balik terarah untuk perbaikan' }
+        ]
+      },
+      {
+        id: 23,
+        dim: 'emosi',
+        text: 'Anda sedang menghadapi masalah pribadi yang cukup menguras pikiran di rumah, sementara hari ini Anda tetap harus masuk kerja melayani banyak orang dan mengerjakan tugas yang menuntut ketelitian tinggi.',
+        options: [
+          { label: 'A', text: 'Berusaha memisahkan fokus secara sadar saat jam kerja, memakai daftar periksa agar ketelitian tetap terjaga, dan bila merasa butuh jeda 5 menit untuk menenangkan diri izin singkat secara wajar ke atasan.', score: 4, note: 'Profesionalitas & pengelolaan emosi diri sangat matang' },
+          { label: 'B', text: 'Menceritakan masalah pribadi tersebut kepada rekan satu shift sejak pagi agar mereka memaklumi jika hari ini Anda kurang fokus.', score: 2, note: 'Mencari pemakluman yang berisiko menurunkan standar tanggung jawab kerja' },
+          { label: 'C', text: 'Memaksakan diri terlihat sangat ceria sepanjang hari meski sebenarnya sangat tertekan dan beberapa kali hampir salah input.', score: 3, note: 'Berusaha profesional namun kurang menyadari risiko kesalahan akibat kelelahan mental' },
+          { label: 'D', text: 'Memilih bekerja sangat lambat hari itu dan menghindari interaksi dengan rekan maupun pelanggan agar emosi tidak terpancing.', score: 1, note: 'Masalah pribadi langsung menghambat produktivitas dan layanan' }
+        ]
+      },
+      {
+        id: 24,
+        dim: 'emosi',
+        text: 'Dua kali berturut-turut usulan perbaikan yang Anda sampaikan saat briefing pagi ditolak oleh atasan tanpa pembahasan panjang karena dianggap belum mendesak. Bagaimana sikap Anda pada briefing berikutnya?',
+        options: [
+          { label: 'A', text: 'Tidak mudah berkecil hati; mengevaluasi apakah cara penyampaian atau data pendukung usulan perlu diperkuat, lalu tetap aktif memberi masukan pada momen yang tepat.', score: 4, note: 'Tangguh terhadap penolakan & mampu mengevaluasi pendekatan secara objektif' },
+          { label: 'B', text: 'Memilih diam saja pada briefing berikutnya dan hanya mengerjakan instruksi yang diberikan agar tidak lagi merasa tidak dihargai.', score: 1, note: 'Mudah patah semangat & menarik diri dari kontribusi tim' },
+          { label: 'C', text: 'Tetap menyuarakan usulan yang sama berulang kali di setiap briefing sampai atasan benar-benar mau mendengarkannya.', score: 2, note: 'Gigih namun kurang peka terhadap situasi dan cara komunikasi efektif' },
+          { label: 'D', text: 'Berhenti menyampaikan usulan di forum briefing dan hanya menyampaikannya jika atasan secara khusus meminta pendapat Anda.', score: 3, note: 'Cukup menjaga sikap namun kehilangan inisiatif proaktif' }
+        ]
+      },
+      // 25-30: Disiplin & Orientasi Target
+      {
+        id: 25,
+        dim: 'disiplin',
+        text: 'Atasan menetapkan target harian yang sangat ketat. Menjelang sore, Anda melihat target hampir tercapai jika Anda melewati satu langkah pengecekan standar (SOP) yang memakan waktu 2 menit per transaksi/berkas, dan selama ini jarang sekali ada masalah jika langkah itu dilewati.',
+        options: [
+          { label: 'A', text: 'Tetap menjalankan langkah pengecekan SOP sambil mengoptimalkan ritme kerja pada hal teknis lain, serta melaporkan progres realistis jika memang ada kendala kapasitas.', score: 4, note: 'Disiplin SOP tinggi & tidak mengorbankan kualitas demi angka semu' },
+          { label: 'B', text: 'Melewati langkah pengecekan tersebut khusus di jam sibuk sore ini saja agar target harian tercapai 100%, lalu kembali normal besok.', score: 1, note: 'Melanggar standar mutu demi mengejar target jangka pendek' },
+          { label: 'C', text: 'Tetap mengecek hanya untuk transaksi/berkas bernilai besar dan melewatkannya untuk yang bernilai kecil.', score: 2, note: 'Menerapkan standar ganda tanpa persetujuan prosedur' },
+          { label: 'D', text: 'Tetap mengikuti SOP sepenuhnya meski Anda sudah tahu target pasti tidak tercapai, tanpa memberi kabar lebih awal ke atasan.', score: 3, note: 'Patuh SOP namun kurang komunikatif terhadap pencapaian target' }
+        ]
+      },
+      {
+        id: 26,
+        dim: 'disiplin',
+        text: 'Jam istirahat Anda adalah 60 menit. Di menit ke-55, makanan Anda baru selesai dan rekan makan siang mengajak mengobrol 10 menit lagi karena situasi tempat kerja siang itu sedang sangat sepi dan atasan sedang rapat di luar.',
+        options: [
+          { label: 'A', text: 'Menyelesaikan makan dengan tenang, berpamitan sopan kepada rekan, dan tetap kembali ke area kerja tepat sebelum menit ke-60.', score: 4, note: 'Disiplin waktu konsisten meski tanpa pengawasan langsung' },
+          { label: 'B', text: 'Ikut mengobrol 5–10 menit lagi lalu nanti menggantinya dengan pulang lebih lambat 10 menit di sore hari.', score: 2, note: 'Mengatur aturan jam kerja secara sepihak tanpa izin' },
+          { label: 'C', text: 'Tetap mengobrol sebentar karena situasi memang sedang sepi dan tidak ada pelanggan yang terbengkalai.', score: 1, note: 'Disiplin waktu longgar saat merasa tidak diawasi' },
+          { label: 'D', text: 'Mengirim pesan singkat ke rekan yang sedang berjaga untuk memastikan apakah aman jika Anda kembali terlambat 5 menit.', score: 3, note: 'Cukup komunikatif namun masih membuka celah pelanggaran waktu istirahat' }
+        ]
+      },
+      {
+        id: 27,
+        dim: 'disiplin',
+        text: 'Dalam satu shift, Anda diberi 4 tugas: (1) melayani pelanggan yang datang, (2) input laporan yang ditunggu pukul 15.00, (3) merapikan rak/arsip harian, dan (4) membersihkan area kerja sebelum pulang. Pukul 13.30 pengunjung sedang sangat padat.',
+        options: [
+          { label: 'A', text: 'Mengutamakan pelayanan pelanggan saat jam padat, menyisipkan koordinasi singkat dengan rekan untuk mencicil atau meminta backup 15 menit demi menyelesaikan laporan tepat pukul 15.00, lalu merapikan rak dan area kerja di jeda tenang.', score: 4, note: 'Manajemen prioritas taktis, sadar tenggat & kolaboratif' },
+          { label: 'B', text: 'Fokus penuh melayani pelanggan sampai pengunjung benar-benar sepi meski laporan pukul 15.00 menjadi terlambat diserahkan.', score: 2, note: 'Kurang mengelola tenggat kritis yang bisa dikoordinasikan' },
+          { label: 'C', text: 'Meninggalkan area pelayanan sebentar sejak pukul 14.00 untuk menyelesaikan laporan dulu agar tidak kena tegur keterlambatan.', score: 1, note: 'Mengorbankan pelayanan utama tanpa koordinasi tim' },
+          { label: 'D', text: 'Mengerjakan laporan sambil sesekali melayani pelanggan di tempat yang sama agar keduanya berjalan paralel.', score: 3, note: 'Berusaha seimbang namun rentan salah input dan kurang fokus melayani' }
+        ]
+      },
+      {
+        id: 28,
+        dim: 'disiplin',
+        text: 'Anda menemukan ketidaksesuaian kecil antara label harga/informasi di rak dengan data di sistem kasir/komputer. Selisihnya hanya Rp500 dan sejauh ini belum ada pelanggan yang komplain. Waktu Anda saat itu cukup terbatas.',
+        options: [
+          { label: 'A', text: 'Segera mencatat kode barangnya, memperbarui label atau melaporkannya ke bagian terkait hari itu juga agar tidak menimbulkan masalah saat pelanggan bertransaksi.', score: 4, note: 'Ketelitian tinggi & proaktif mencegah kesalahan operasional sekecil apa pun' },
+          { label: 'B', text: 'Mengingatnya saja dulu dan berencana memperbaikinya besok pagi saat jadwal pengecekan label rutin.', score: 2, note: 'Menunda perbaikan detail yang berpotensi memicu komplain hari itu' },
+          { label: 'C', text: 'Membiarkannya dulu karena selisih Rp500 biasanya tidak dipermasalahkan dan akan otomatis terganti saat periode promo berakhir.', score: 1, note: 'Mengabaikan akurasi detail operasional' },
+          { label: 'D', text: 'Memberitahu kasir secara lisan agar berhati-hati bila ada yang membeli barang tersebut tanpa mengubah label di rak.', score: 3, note: 'Cukup peduli namun hanya memberi solusi sementara' }
+        ]
+      },
+      {
+        id: 29,
+        dim: 'disiplin',
+        text: 'Menjelang 15 menit sebelum jam pulang, Anda sedang membereskan tugas akhir shift. Tiba-tiba datang pekerjaan/pelanggan terakhir yang prosesnya diperkirakan memakan waktu 20 menit. Tidak ada petugas lain di bagian tersebut.',
+        options: [
+          { label: 'A', text: 'Tetap melayani/menyelesaikannya dengan sikap ramah dan tuntas sesuai standar tanpa terburu-buru, lalu mencatat selisih waktu sesuai prosedur shift bila diperlukan.', score: 4, note: 'Komitmen ketuntasan & pelayanan profesional hingga akhir jam kerja' },
+          { label: 'B', text: 'Memprosesnya secepat mungkin dengan melewatkan beberapa penjelasan standar agar Anda tetap bisa pulang tepat waktu.', score: 2, note: 'Menurunkan kualitas layanan demi mengejar jam pulang' },
+          { label: 'C', text: 'Menyampaikan dengan sopan bahwa waktu layanan hampir tutup dan menyarankan kembali besok pagi.', score: 1, note: 'Menolak tanggung jawab padahal masih dalam jam operasional resmi' },
+          { label: 'D', text: 'Memulai proses awalnya dulu selama 10 menit, lalu menyerahkan kelanjutannya ke petugas shift berikutnya saat jam pulang tiba.', score: 3, note: 'Cukup kooperatif namun berisiko mengurangi kenyamanan pelanggan/kontinuitas tugas' }
+        ]
+      },
+      {
+        id: 30,
+        dim: 'disiplin',
+        text: 'Setelah bekerja beberapa bulan di posisi yang sama, Anda sudah sangat hafal seluruh alur kerja hingga merasa bisa mengerjakannya tanpa lagi melihat daftar periksa (checklist) harian. Suatu hari atasan mengingatkan seluruh staff agar tetap mengisi checklist setiap selesai tahap kerja.',
+        options: [
+          { label: 'A', text: 'Tetap mengisi checklist sesuai tahapan kerja nyata karena memahami bahwa rutinitas yang terlalu hafal justru paling rawan menimbulkan kelalaian kecil.', score: 4, note: 'Disiplin sistemik, rendah hati & konsisten menjaga kontrol mutu' },
+          { label: 'B', text: 'Mengerjakan semuanya lebih dulu seperti biasa lalu langsung mencentang seluruh daftar checklist sekaligus di akhir shift agar rapi.', score: 2, note: 'Menjadikan checklist sekadar formalitas administratif' },
+          { label: 'C', text: 'Mengisi checklist dengan disiplin hanya pada minggu-minggu awal setelah diingatkan atau saat ada jadwal audit.', score: 1, note: 'Disiplin bergantung pada pengawasan & tidak konsisten' },
+          { label: 'D', text: 'Mengisi checklist hanya untuk poin-poin yang menurut Anda paling berisiko salah saja agar lebih hemat waktu.', score: 3, note: 'Cukup sadar risiko namun tetap memilih-milih kepatuhan prosedur' }
+        ]
+      }
+    ];
+
+    // ==================== DATA SESI 2 (HITUNGAN: 20 SOAL, 10 MENIT, 5 POIN/BENAR) ====================
+    const MATH_CATEGORIES = {
+      aritmatika: {
+        id: 'aritmatika',
+        name: 'Aritmatika Campuran',
+        short: 'Aritmatika',
+        bgClass: 'bg-blue-50 text-blue-700 border-blue-100',
+        barClass: 'bg-blue-600'
+      },
+      persentase: {
+        id: 'persentase',
+        name: 'Persentase & Harga',
+        short: 'Persentase',
+        bgClass: 'bg-emerald-50 text-emerald-700 border-emerald-100',
+        barClass: 'bg-emerald-600'
+      },
+      operasional: {
+        id: 'operasional',
+        name: 'Kasir & Stok Operasional',
+        short: 'Operasional',
+        bgClass: 'bg-amber-50 text-amber-700 border-amber-100',
+        barClass: 'bg-amber-500'
+      },
+      deret: {
+        id: 'deret',
+        name: 'Deret & Pola Angka',
+        short: 'Deret Angka',
+        bgClass: 'bg-purple-50 text-purple-700 border-purple-100',
+        barClass: 'bg-purple-600'
+      }
+    };
+
+    const MATH_QUESTIONS = [
+      // 1-4: Aritmatika Campuran (Tingkat Medium)
+      {
+        id: 1,
+        cat: 'aritmatika',
+        text: 'Hitung hasil dari: 245 + 175 − 120 = ...',
+        options: ['290', '300', '310', '320'],
+        correctIndex: 1,
+        explanation: '245 + 175 = 420; lalu 420 − 120 = 300.'
+      },
+      {
+        id: 2,
+        cat: 'aritmatika',
+        text: 'Hitung hasil dari: (15 × 12) − 45 = ...',
+        options: ['125', '135', '145', '155'],
+        correctIndex: 1,
+        explanation: '15 × 12 = 180; lalu 180 − 45 = 135.'
+      },
+      {
+        id: 3,
+        cat: 'aritmatika',
+        text: 'Hitung hasil dari: (480 ÷ 6) + (12 × 5) = ...',
+        options: ['120', '130', '140', '150'],
+        correctIndex: 2,
+        explanation: '480 ÷ 6 = 80 dan 12 × 5 = 60; 80 + 60 = 140.'
+      },
+      {
+        id: 4,
+        cat: 'aritmatika',
+        text: 'Hitung hasil dari: (25 × 4) + (36 ÷ 4) = ...',
+        options: ['104', '109', '114', '119'],
+        correctIndex: 1,
+        explanation: '25 × 4 = 100 dan 36 ÷ 4 = 9; 100 + 9 = 109.'
+      },
+
+      // 5-9: Persentase, Diskon & Harga (Tingkat Medium)
+      {
+        id: 5,
+        cat: 'persentase',
+        text: 'Sebuah barang berharga Rp120.000 mendapat diskon 20%. Berapa harga yang harus dibayar pelanggan?',
+        options: ['Rp92.000', 'Rp96.000', 'Rp100.000', 'Rp104.000'],
+        correctIndex: 1,
+        explanation: 'Diskon 20% × 120.000 = 24.000; harga bayar = 120.000 − 24.000 = Rp96.000.'
+      },
+      {
+        id: 6,
+        cat: 'persentase',
+        text: 'Sebuah produk seharga Rp80.000 sedang promo diskon 25%. Berapa harga setelah diskon?',
+        options: ['Rp55.000', 'Rp60.000', 'Rp64.000', 'Rp65.000'],
+        correctIndex: 1,
+        explanation: 'Diskon 25% (seperempat) × 80.000 = 20.000; harga bayar = 80.000 − 20.000 = Rp60.000.'
+      },
+      {
+        id: 7,
+        cat: 'persentase',
+        text: 'Harga suatu barang Rp100.000 mendapat diskon 10%, lalu dikurangi voucher belanja Rp5.000. Berapa total yang harus dibayar?',
+        options: ['Rp80.000', 'Rp85.000', 'Rp88.000', 'Rp90.000'],
+        correctIndex: 1,
+        explanation: 'Setelah diskon 10% = Rp90.000; dikurangi voucher Rp5.000 = Rp85.000.'
+      },
+      {
+        id: 8,
+        cat: 'persentase',
+        text: 'Harga modal sebuah barang adalah Rp40.000. Jika toko menaikkan harga jual sebesar 25% dari modal, berapa harga jualnya?',
+        options: ['Rp45.000', 'Rp48.000', 'Rp50.000', 'Rp52.000'],
+        correctIndex: 2,
+        explanation: '25% × 40.000 = 10.000; harga jual = 40.000 + 10.000 = Rp50.000.'
+      },
+      {
+        id: 9,
+        cat: 'persentase',
+        text: 'Penjualan harian sebuah konter naik dari Rp200.000 menjadi Rp240.000. Berapa persen kenaikan penjualan tersebut?',
+        options: ['15%', '20%', '25%', '30%'],
+        correctIndex: 1,
+        explanation: 'Kenaikan = 40.000; (40.000 ÷ 200.000) × 100% = 20%.'
+      },
+
+      // 10-14: Kasir, Stok & Operasional (Tingkat Medium)
+      {
+        id: 10,
+        cat: 'operasional',
+        text: 'Pelanggan membeli 3 pcs barang A seharga Rp15.000/pcs dan 2 pcs barang B seharga Rp20.000/pcs. Jika ia membayar Rp100.000, berapa kembaliannya?',
+        options: ['Rp10.000', 'Rp15.000', 'Rp20.000', 'Rp25.000'],
+        correctIndex: 1,
+        explanation: 'Total belanja = (3 × 15.000) + (2 × 20.000) = 45.000 + 40.000 = 85.000; kembalian = 100.000 − 85.000 = Rp15.000.'
+      },
+      {
+        id: 11,
+        cat: 'operasional',
+        text: 'Di gudang terdapat 12 dus barang, masing-masing dus berisi 20 pcs. Jika 65 pcs dipindahkan ke rak display toko, berapa pcs sisa stok di gudang?',
+        options: ['165 pcs', '175 pcs', '185 pcs', '195 pcs'],
+        correctIndex: 1,
+        explanation: 'Total awal = 12 × 20 = 240 pcs; sisa gudang = 240 − 65 = 175 pcs.'
+      },
+      {
+        id: 12,
+        cat: 'operasional',
+        text: 'Stok awal suatu barang adalah 250 pcs. Hari ini masuk kiriman 100 pcs dan terjual 80 pcs. Saat dicek fisik (stock opname), jumlah aktual di rak adalah 265 pcs. Berapa selisih kurang stok tersebut?',
+        options: ['3 pcs', '5 pcs', '7 pcs', '10 pcs'],
+        correctIndex: 1,
+        explanation: 'Stok seharusnya = 250 + 100 − 80 = 270 pcs; selisih kurang = 270 − 265 = 5 pcs.'
+      },
+      {
+        id: 13,
+        cat: 'operasional',
+        text: 'Seorang staff mampu menata 180 pcs barang dalam 3 jam dengan kecepatan tetap. Berapa pcs barang yang dapat ia tata dalam 5 jam?',
+        options: ['260 pcs', '280 pcs', '300 pcs', '320 pcs'],
+        correctIndex: 2,
+        explanation: 'Kecepatan = 180 ÷ 3 = 60 pcs/jam; dalam 5 jam = 60 × 5 = 300 pcs.'
+      },
+      {
+        id: 14,
+        cat: 'operasional',
+        text: 'Jika seorang staff mengecek 30 label harga setiap 15 menit, berapa total label harga yang dapat dicek selama 2 jam tanpa jeda?',
+        options: ['180 label', '210 label', '240 label', '270 label'],
+        correctIndex: 2,
+        explanation: 'Dalam 1 jam (60 menit) = 30 × 4 = 120 label; dalam 2 jam = 120 × 2 = 240 label.'
+      },
+
+      // 15-20: Deret & Pola Angka (Tingkat Medium)
+      {
+        id: 15,
+        cat: 'deret',
+        text: 'Tentukan angka berikutnya pada deret: 8, 13, 18, 23, 28, ...',
+        options: ['31', '32', '33', '34'],
+        correctIndex: 2,
+        explanation: 'Pola bertambah tetap +5 pada setiap langkah: 28 + 5 = 33.'
+      },
+      {
+        id: 16,
+        cat: 'deret',
+        text: 'Tentukan angka berikutnya pada deret: 5, 8, 12, 17, 23, ...',
+        options: ['28', '29', '30', '31'],
+        correctIndex: 2,
+        explanation: 'Pola selisih bertambah 1: +3, +4, +5, +6, berikutnya +7 → 23 + 7 = 30.'
+      },
+      {
+        id: 17,
+        cat: 'deret',
+        text: 'Tentukan angka berikutnya pada deret: 90, 82, 74, 66, 58, ...',
+        options: ['48', '50', '52', '54'],
+        correctIndex: 1,
+        explanation: 'Pola berkurang tetap −8 pada setiap langkah: 58 − 8 = 50.'
+      },
+      {
+        id: 18,
+        cat: 'deret',
+        text: 'Tentukan angka berikutnya pada deret: 3, 6, 12, 24, 48, ...',
+        options: ['72', '84', '96', '108'],
+        correctIndex: 2,
+        explanation: 'Pola dikalikan 2 pada setiap langkah: 48 × 2 = 96.'
+      },
+      {
+        id: 19,
+        cat: 'deret',
+        text: 'Tentukan angka berikutnya pada deret: 10, 20, 15, 25, 20, 30, ...',
+        options: ['22', '25', '35', '40'],
+        correctIndex: 1,
+        explanation: 'Pola bergantian (+10, −5): 30 − 5 = 25.'
+      },
+      {
+        id: 20,
+        cat: 'deret',
+        text: 'Tentukan angka berikutnya pada deret: 4, 9, 16, 25, 36, ...',
+        options: ['45', '48', '49', '52'],
+        correctIndex: 2,
+        explanation: 'Pola bilangan kuadrat berurutan (2², 3², 4², 5², 6², berikutnya 7² = 49).'
+      }
+    ];
+
+    // ==================== STATE ====================
+    const state = {
+      view: 'start', // 'start' | 'transition' | 'quiz' | 'result'
+      runMode: 'both', // 'both' | 'karakter' | 'hitungan'
+      activeSession: 'karakter', // 'karakter' | 'hitungan'
+      activeResultTab: 'karakter', // 'karakter' | 'hitungan'
+
+      participantName: '',
+      participantRole: '',
+
+      timerSecondsLeft: DURATION_KARAKTER_SEC,
+      timerInterval: null,
+
+      // Session 1 (Karakter) state
+      karakter: {
+        completed: false,
+        currentIndex: 0,
+        answers: {},
+        startTimeMs: null,
+        endTimeMs: null,
+        filterDim: 'all'
+      },
+
+      // Session 2 (Hitungan) state
+      hitungan: {
+        completed: false,
+        currentIndex: 0,
+        answers: {},
+        startTimeMs: null,
+        endTimeMs: null,
+        filterCat: 'all'
+      },
+
+      examLocked: false,
+      violations: [], // [{ time, reason }]
+      lastViolationAt: 0,
+      activityLogs: [], // [{ time, session, type, message }]
+
+      camera: {
+        stream: null,
+        recorder: null,
+        chunks: [],
+        videoBlob: null,
+        videoUrl: null,
+        mimeType: 'video/webm',
+        active: false,
+        statusNote: 'Belum diaktifkan'
+      },
+
+      radarChart: null,
+      mathBarChart: null
+    };
+
+    // ==================== DOM HELPERS ====================
+    const el = (id) => document.getElementById(id);
+
+    function showToast(msg) {
+      const toast = el('toast');
+      el('toast-message').textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => toast.classList.add('hidden'), 2800);
+    }
+
+    function formatTime(totalSeconds) {
+      const m = Math.floor(totalSeconds / 60);
+      const s = totalSeconds % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function formatDuration(ms) {
+      if (!ms || ms < 0) return '< 1 menit';
+      const totalSec = Math.round(ms / 1000);
+      const m = Math.floor(totalSec / 60);
+      const s = totalSec % 60;
+      if (m === 0) return `${s} detik`;
+      return `${m} menit ${s} detik`;
+    }
+
+    function updateHeaderControls() {
+      const timerEl = el('header-timer');
+      const modeBadge = el('header-mode-badge');
+      const sessionBadge = el('header-session-badge');
+      const sessionLabel = el('header-session-label');
+      const lockBadge = el('header-lock-badge');
+      const lockLabel = el('header-lock-label');
+
+      if (state.view === 'quiz' || state.view === 'transition') {
+        lockBadge.classList.remove('hidden');
+        lockBadge.classList.add('inline-flex');
+        if (state.violations.length > 0) {
+          lockBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-rose-50 border border-rose-300 text-rose-700 text-xs font-bold';
+          lockLabel.textContent = `Peringatan: ${state.violations.length}x`;
+        } else {
+          lockBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold';
+          lockLabel.textContent = 'Proteksi Aktif';
+        }
+      } else {
+        lockBadge.classList.add('hidden');
+        lockBadge.classList.remove('inline-flex');
+      }
+
+      if (state.view === 'quiz') {
+        timerEl.classList.remove('hidden');
+        timerEl.classList.add('inline-flex');
+        sessionBadge.classList.remove('hidden');
+        sessionBadge.classList.add('inline-flex');
+        modeBadge.classList.add('hidden');
+
+        if (state.activeSession === 'karakter') {
+          sessionLabel.textContent = 'Sesi 1: Karakter';
+          sessionBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs font-bold';
+        } else {
+          sessionLabel.textContent = 'Sesi 2: Hitungan';
+          sessionBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold';
+        }
+      } else {
+        timerEl.classList.add('hidden');
+        timerEl.classList.remove('inline-flex');
+        sessionBadge.classList.add('hidden');
+        sessionBadge.classList.remove('inline-flex');
+        modeBadge.classList.toggle('hidden', state.view === 'transition');
+      }
+    }
+
+    function switchView(viewName) {
+      state.view = viewName;
+      el('view-start').classList.toggle('hidden', viewName !== 'start');
+      el('view-transition').classList.toggle('hidden', viewName !== 'transition');
+      el('view-quiz').classList.toggle('hidden', viewName !== 'quiz');
+      el('view-result').classList.toggle('hidden', viewName !== 'result');
+      updateHeaderControls();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ==================== VALIDATION ====================
+    function validateIdentity() {
+      const nameInput = el('input-name');
+      const roleInput = el('input-role');
+      const errName = el('error-name');
+      const errRole = el('error-role');
+
+      const nameVal = nameInput.value.trim();
+      const roleVal = roleInput.value.trim();
+      let isValid = true;
+
+      if (!nameVal) {
+        errName.classList.remove('hidden');
+        nameInput.classList.add('border-rose-500', 'ring-1', 'ring-rose-400');
+        nameInput.classList.remove('border-slate-300');
+        isValid = false;
+      } else {
+        errName.classList.add('hidden');
+        nameInput.classList.remove('border-rose-500', 'ring-1', 'ring-rose-400');
+        nameInput.classList.add('border-slate-300');
+      }
+
+      if (!roleVal) {
+        errRole.classList.remove('hidden');
+        roleInput.classList.add('border-rose-500', 'ring-1', 'ring-rose-400');
+        roleInput.classList.remove('border-slate-300');
+        isValid = false;
+      } else {
+        errRole.classList.add('hidden');
+        roleInput.classList.remove('border-rose-500', 'ring-1', 'ring-rose-400');
+        roleInput.classList.add('border-slate-300');
+      }
+
+      if (!isValid) {
+        if (!nameVal) nameInput.focus();
+        else roleInput.focus();
+        showToast('Harap isi Nama Peserta dan Posisi terlebih dahulu.');
+      }
+
+      return isValid;
+    }
+
+    // ==================== TIMER ====================
+    function stopTimer() {
+      if (state.timerInterval) {
+        clearInterval(state.timerInterval);
+        state.timerInterval = null;
+      }
+    }
+
+    function updateTimerStyle() {
+      const timerEl = el('header-timer');
+      const warnThreshold = state.activeSession === 'hitungan' ? 120 : 180;
+      if (state.timerSecondsLeft <= warnThreshold) {
+        timerEl.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-50 border border-rose-300 text-rose-700 text-xs font-bold tabular-nums animate-pulse';
+      } else {
+        timerEl.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold tabular-nums';
+      }
+    }
+
+    function startSessionTimer(durationSeconds) {
+      stopTimer();
+      state.timerSecondsLeft = durationSeconds;
+      el('timer-display').textContent = formatTime(state.timerSecondsLeft);
+      updateTimerStyle();
+      state.timerInterval = setInterval(() => {
+        state.timerSecondsLeft -= 1;
+        el('timer-display').textContent = formatTime(Math.max(0, state.timerSecondsLeft));
+        updateTimerStyle();
+        if (state.timerSecondsLeft <= 0) {
+          stopTimer();
+          const mins = Math.round(durationSeconds / 60);
+          showToast(`Waktu ${mins} menit habis. Menyimpan jawaban sesi ini...`);
+          completeActiveSession();
+        }
+      }, 1000);
+    }
+
+    // ==================== ACTIVITY LOG & CAMERA RECORDING ====================
+    function logActivity(message, type = 'info') {
+      const timeStr = new Date().toLocaleTimeString('id-ID', {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit'
+      });
+      const sessLabel = state.view === 'start'
+        ? 'Persiapan'
+        : state.view === 'transition'
+        ? 'Jeda Sesi'
+        : state.view === 'result'
+        ? 'Selesai'
+        : state.activeSession === 'karakter'
+        ? 'Sesi 1: Karakter'
+        : 'Sesi 2: Hitungan';
+
+      state.activityLogs.push({ time: timeStr, session: sessLabel, type, message });
+    }
+
+    function updateCameraUI() {
+      const videoEl = el('cam-preview-video');
+      const fallbackEl = el('cam-fallback-overlay');
+      const recDot = el('cam-rec-dot');
+      const statusText = el('cam-status-text');
+
+      if (state.camera.active && state.camera.stream) {
+        if (videoEl.srcObject !== state.camera.stream) {
+          videoEl.srcObject = state.camera.stream;
+        }
+        fallbackEl.classList.add('hidden');
+        recDot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse';
+        statusText.textContent = 'Kamera Pengawas Aktif';
+      } else {
+        fallbackEl.classList.remove('hidden');
+        recDot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500';
+        statusText.textContent = 'Kamera Terputus (Wajib Aktif)';
+        el('cam-fallback-msg').textContent = state.camera.statusNote || 'Kamera terputus. Wajib aktifkan kembali kamera.';
+      }
+    }
+
+    async function startCameraAndRecording() {
+      // Clean previous URL if any
+      if (state.camera.videoUrl) {
+        URL.revokeObjectURL(state.camera.videoUrl);
+        state.camera.videoUrl = null;
+      }
+      state.camera.chunks = [];
+      state.camera.videoBlob = null;
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        state.camera.active = false;
+        state.camera.statusNote = 'Browser/perangkat tidak mendukung akses kamera.';
+        updateCameraUI();
+        logActivity('Kamera tidak didukung oleh browser; lanjut dengan perekaman log aktivitas.', 'warn');
+        return { ok: false, reason: state.camera.statusNote };
+      }
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'user', width: { ideal: 320 }, height: { ideal: 240 } },
+          audio: false
+        });
+        state.camera.stream = stream;
+        state.camera.active = true;
+        state.camera.statusNote = 'Kamera aktif & merekam video';
+
+        // Pick supported MediaRecorder mime type
+        let mimeType = '';
+        if (typeof MediaRecorder !== 'undefined') {
+          const candidates = ['video/webm;codecs=vp8', 'video/webm', 'video/mp4'];
+          for (const c of candidates) {
+            if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(c)) {
+              mimeType = c;
+              break;
+            }
+          }
+          try {
+            const recorder = mimeType
+              ? new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 250000 })
+              : new MediaRecorder(stream);
+            state.camera.mimeType = mimeType || recorder.mimeType || 'video/webm';
+            recorder.ondataavailable = (ev) => {
+              if (ev.data && ev.data.size > 0) {
+                state.camera.chunks.push(ev.data);
+              }
+            };
+            recorder.start(2000); // save chunk every 2 seconds
+            state.camera.recorder = recorder;
+            logActivity('Kamera depan diaktifkan & perekaman video ujian dimulai.', 'ok');
+          } catch (recErr) {
+            state.camera.recorder = null;
+            state.camera.statusNote = 'Kamera aktif (rekam video tidak didukung browser ini)';
+            logActivity('Kamera depan aktif, namun MediaRecorder tidak didukung di browser ini.', 'warn');
+          }
+        } else {
+          state.camera.recorder = null;
+          state.camera.statusNote = 'Kamera aktif (rekam video tidak didukung browser ini)';
+          logActivity('Kamera depan aktif, namun MediaRecorder tidak tersedia.', 'warn');
+        }
+
+        updateCameraUI();
+        return { ok: true };
+      } catch (err) {
+        state.camera.active = false;
+        state.camera.statusNote = 'Izin kamera ditolak atau tidak tersedia di lingkungan pratinjau.';
+        updateCameraUI();
+        logActivity('Gagal mengaktifkan kamera (izin ditolak atau dibatasi browser).', 'warn');
+        return { ok: false, reason: state.camera.statusNote };
+      }
+    }
+
+    function stopCameraAndFinalizeVideo() {
+      return new Promise((resolve) => {
+        const finalizeStream = () => {
+          if (state.camera.stream) {
+            state.camera.stream.getTracks().forEach((t) => t.stop());
+            state.camera.stream = null;
+          }
+          const videoEl = el('cam-preview-video');
+          if (videoEl) videoEl.srcObject = null;
+          state.camera.active = false;
+          if (state.camera.chunks.length > 0) {
+            const blob = new Blob(state.camera.chunks, { type: state.camera.mimeType || 'video/webm' });
+            state.camera.videoBlob = blob;
+            state.camera.videoUrl = URL.createObjectURL(blob);
+            logActivity('Kamera dimatikan & rekaman video pengerjaan tersimpan.', 'ok');
+          }
+          resolve();
+        };
+
+        if (state.camera.recorder && state.camera.recorder.state !== 'inactive') {
+          state.camera.recorder.onstop = () => {
+            state.camera.recorder = null;
+            finalizeStream();
+          };
+          try {
+            state.camera.recorder.stop();
+          } catch (e) {
+            state.camera.recorder = null;
+            finalizeStream();
+          }
+        } else {
+          finalizeStream();
+        }
+      });
+    }
+
+    const REPORT_EMAIL_TO = 'luthfi.syafi2604@gmail.com';
+
+    function buildEmailSubject() {
+      return `Hasil Psikotes & Rekam Aktivitas - ${state.participantName} (${state.participantRole})`;
+    }
+
+    function buildFullEmailReport() {
+      const dimScores = computeDimensionScores();
+      const s1Total = Object.values(dimScores).reduce((a, b) => a + b, 0);
+      const s1Scale100 = Math.round((s1Total / MAX_TOTAL_SCORE) * 100);
+      const s1Grade = getCharacterGrade(s1Total);
+      const ms = computeMathStats();
+      const mGrade = getMathGrade(ms.score);
+      const avg = Math.round((s1Scale100 + ms.score) / 2);
+      const dateStr = new Date().toLocaleDateString('id-ID', {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric'
+      });
+
+      const lines = [
+        'LAPORAN HASIL PSIKOTES STAFF & REKAM AKTIVITAS',
+        '==================================================',
+        `Tanggal : ${dateStr}`,
+        `Peserta : ${state.participantName}`,
+        `Posisi  : ${state.participantRole}`,
+        `Rata-Rata Gabungan : ${avg} / 100`,
+        '',
+        '--- SESI 1: PSIKOTES KARAKTER (30 SOAL) ---',
+        `Skor Total : ${s1Total} / ${MAX_TOTAL_SCORE} (Skala 100: ${s1Scale100})`,
+        `Predikat   : ${s1Grade.label}`,
+        `Durasi     : ${formatDuration(state.karakter.endTimeMs - state.karakter.startTimeMs)}`,
+        ...Object.values(DIMENSIONS).map((d) => `  - ${d.name}: ${dimScores[d.id]} / ${MAX_PER_DIM}`),
+        '',
+        '--- SESI 2: TES HITUNGAN MEDIUM (20 SOAL) ---',
+        `Skor Total : ${ms.score} / 100 (Benar: ${ms.correct}, Salah: ${ms.wrong}, Kosong: ${ms.empty})`,
+        `Predikat   : ${mGrade.label}`,
+        `Durasi     : ${formatDuration(state.hitungan.endTimeMs - state.hitungan.startTimeMs)}`,
+        ...Object.values(MATH_CATEGORIES).map((c) => {
+          const st = ms.byCat[c.id];
+          return `  - ${c.name}: ${st.correct} / ${st.total} benar`;
+        }),
+        '',
+        '--- RINGKASAN PENGAWASAN ---',
+        `Status Kamera : ${state.camera.statusNote}`,
+        `Pelanggaran Keluar Layar : ${state.violations.length}x`,
+        `Total Log Aktivitas : ${state.activityLogs.length} kejadian (rincian lengkap terdapat pada lampiran PDF)`,
+        '',
+        'Mohon lampirkan 2 file yang baru diunduh: (1) File PDF Laporan Lengkap dan (2) File Video Rekaman.'
+      ];
+      return lines.join('\n');
+    }
+
+    function generateCombinedPdfReport() {
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        return false;
+      }
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+      const pageW = doc.internal.pageSize.getWidth();
+      const pageH = doc.internal.pageSize.getHeight();
+      const margin = 15;
+      const maxW = pageW - margin * 2;
+      let y = 18;
+
+      const checkPage = (needed = 8) => {
+        if (y + needed > pageH - 15) {
+          doc.addPage();
+          y = 18;
+        }
+      };
+
+      const addHeading = (title) => {
+        checkPage(12);
+        doc.setFillColor(241, 245, 249);
+        doc.rect(margin, y - 4.5, maxW, 7.5, 'F');
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(10.5);
+        doc.setTextColor(30, 41, 59);
+        doc.text(title, margin + 2, y + 0.5);
+        y += 8;
+      };
+
+      const addLine = (text, opts = {}) => {
+        doc.setFont('helvetica', opts.bold ? 'bold' : 'normal');
+        doc.setFontSize(opts.size || 9.2);
+        const rgb = opts.color || [51, 65, 85];
+        doc.setTextColor(rgb[0], rgb[1], rgb[2]);
+        const wrapped = doc.splitTextToSize(String(text), maxW - (opts.indent || 0));
+        wrapped.forEach((line) => {
+          checkPage(5.5);
+          doc.text(line, margin + (opts.indent || 0), y);
+          y += opts.lineHeight || 4.8;
+        });
+      };
+
+      const dimScores = computeDimensionScores();
+      const s1Total = Object.values(dimScores).reduce((a, b) => a + b, 0);
+      const s1Scale100 = Math.round((s1Total / MAX_TOTAL_SCORE) * 100);
+      const s1Grade = getCharacterGrade(s1Total);
+      const ms = computeMathStats();
+      const mGrade = getMathGrade(ms.score);
+      const avg = Math.round((s1Scale100 + ms.score) / 2);
+      const dateStr = new Date().toLocaleDateString('id-ID', {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric'
+      });
+
+      // Header Banner
+      doc.setFillColor(55, 48, 163);
+      doc.rect(0, 0, pageW, 28, 'F');
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(14);
+      doc.setTextColor(255, 255, 255);
+      doc.text('LAPORAN HASIL PSIKOTES STAFF & REKAM AKTIVITAS', margin, 13);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(9.5);
+      doc.setTextColor(224, 231, 255);
+      doc.text(`Tanggal: ${dateStr}  |  Peserta: ${state.participantName}  |  Posisi: ${state.participantRole}`, margin, 21);
+      y = 36;
+
+      // Ringkasan Gabungan
+      addHeading('1. RINGKASAN NILAI GABUNGAN');
+      addLine(`Rata-Rata Nilai Gabungan : ${avg} / 100`, { bold: true, size: 10.5, color: [15, 23, 42] });
+      addLine(`Sesi 1 (Karakter)  : ${s1Total} / ${MAX_TOTAL_SCORE} poin (Skala 100: ${s1Scale100}) — ${s1Grade.label}`);
+      addLine(`Sesi 2 (Hitungan)  : ${ms.score} / 100 (Benar: ${ms.correct}, Salah: ${ms.wrong}, Kosong: ${ms.empty}) — ${mGrade.label}`);
+      addLine(`Status Pengawasan  : ${state.camera.statusNote} | Pelanggaran Keluar Layar: ${state.violations.length}x`);
+      y += 3;
+
+      // Sesi 1 Karakter
+      addHeading('2. DETAIL SESI 1: PSIKOTES KARAKTER (30 SOAL)');
+      addLine(`Durasi Pengerjaan: ${formatDuration(state.karakter.endTimeMs - state.karakter.startTimeMs)}`, { bold: true });
+      Object.values(DIMENSIONS).forEach((d) => {
+        const sc = dimScores[d.id];
+        const pct = Math.round((sc / MAX_PER_DIM) * 100);
+        addLine(`• ${d.name}: ${sc} / ${MAX_PER_DIM} (${pct}%)`, { indent: 2 });
+      });
+      y += 2;
+      addLine('Rekap Nilai Per Soal (1–30):', { bold: true });
+      const s1Compact = QUESTIONS.map((q) => {
+        const idx = state.karakter.answers[q.id];
+        const pts = idx !== undefined && q.options[idx] ? q.options[idx].score : 0;
+        return `S${q.id}:${pts}/4`;
+      }).join('   ');
+      addLine(s1Compact, { size: 8.5, indent: 2 });
+      y += 3;
+
+      // Sesi 2 Hitungan
+      addHeading('3. DETAIL SESI 2: TES HITUNGAN MEDIUM (20 SOAL)');
+      addLine(`Durasi Pengerjaan: ${formatDuration(state.hitungan.endTimeMs - state.hitungan.startTimeMs)}`, { bold: true });
+      Object.values(MATH_CATEGORIES).forEach((c) => {
+        const st = ms.byCat[c.id];
+        const pct = st.total > 0 ? Math.round((st.correct / st.total) * 100) : 0;
+        addLine(`• ${c.name}: ${st.correct} / ${st.total} benar (${pct}%)`, { indent: 2 });
+      });
+      y += 2;
+      addLine('Rekap Nilai Per Soal (1–20):', { bold: true });
+      const s2Compact = MATH_QUESTIONS.map((q) => {
+        const idx = state.hitungan.answers[q.id];
+        const pts = idx !== undefined && idx === q.correctIndex ? MATH_POINTS_PER_Q : 0;
+        return `S${q.id}:${pts}`;
+      }).join('   ');
+      addLine(s2Compact, { size: 8.5, indent: 2 });
+      y += 3;
+
+      // Log Pengawasan & Aktivitas
+      addHeading(`4. LOG AKTIVITAS PENGAWASAN (${state.activityLogs.length} KEJADIAN)`);
+      addLine(`Pelanggaran Keluar Layar: ${state.violations.length}x`, {
+        bold: true,
+        color: state.violations.length > 0 ? [190, 18, 60] : [4, 120, 87]
+      });
+      state.activityLogs.forEach((item, idx) => {
+        const color = item.type === 'violation' ? [190, 18, 60] : [51, 65, 85];
+        addLine(
+          `${String(idx + 1).padStart(3, '0')}. [${item.time}] [${item.session}] ${item.message}`,
+          { size: 8.2, lineHeight: 4.3, color }
+        );
+      });
+
+      const safeName = state.participantName.toLowerCase().replace(/[^a-z0-9]+/g, '_');
+      const filename = `Laporan_Psikotes_${safeName}.pdf`;
+      const blob = doc.output('blob');
+      return { blob, filename };
+    }
+
+    function triggerBlobDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 3000);
+    }
+
+    function resetSendCardUI() {
+      const btn = el('btn-send-report');
+      btn.disabled = false;
+      btn.className = 'w-full sm:w-auto shrink-0 inline-flex items-center justify-center gap-2 px-7 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 disabled:cursor-not-allowed text-white text-sm font-bold shadow-sm transition-colors';
+      el('btn-send-report-label').textContent = 'Kirim';
+      el('send-status-pill').className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold';
+      el('send-status-pill-text').textContent = 'Siap Dikirim';
+      el('send-card-title').textContent = 'Kirim Hasil Psikotes';
+      el('send-card-desc').innerHTML = 'Tekan tombol <strong>Kirim</strong> untuk mengirimkan laporan PDF hasil tes dan rekaman aktivitas secara langsung. Peserta tidak perlu melakukan pengaturan apa pun.';
+    }
+
+    async function sendReportPackage() {
+      const btn = el('btn-send-report');
+      const btnLabel = el('btn-send-report-label');
+      btn.disabled = true;
+      btnLabel.textContent = 'Mengirim...';
+
+      const pdfPack = generateCombinedPdfReport();
+      const safeName = state.participantName.toLowerCase().replace(/[^a-z0-9]+/g, '_');
+      const videoExt = (state.camera.mimeType || '').includes('mp4') ? 'mp4' : 'webm';
+      const videoFilename = `Rekaman_Psikotes_${safeName}.${videoExt}`;
+
+      // Build direct background submission (no scripts or user email setup required)
+      const formData = new FormData();
+      formData.append('_subject', buildEmailSubject());
+      formData.append('_captcha', 'false');
+      formData.append('_template', 'table');
+      formData.append('Peserta', state.participantName);
+      formData.append('Posisi', state.participantRole);
+      formData.append('Laporan_Lengkap', buildFullEmailReport());
+
+      // Attach PDF report file directly
+      if (pdfPack && pdfPack.blob) {
+        formData.append('attachment', pdfPack.blob, pdfPack.filename);
+      }
+
+      // Attach video recording if within 4.5 MB limit (standard form-email attachment ceiling)
+      let videoAttached = false;
+      if (state.camera.videoBlob && state.camera.videoBlob.size <= 4.5 * 1024 * 1024) {
+        formData.append('attachment_video', state.camera.videoBlob, videoFilename);
+        videoAttached = true;
+      }
+
+      try {
+        const response = await fetch(`https://formsubmit.co/ajax/${REPORT_EMAIL_TO}`, {
+          method: 'POST',
+          body: formData,
+          headers: { Accept: 'application/json' }
+        });
+
+        if (!response.ok) {
+          throw new Error('Server pengiriman merespons gagal.');
+        }
+
+        // Also save local PDF & Video backup silently if video exceeded 4.5MB
+        if (state.camera.videoBlob && !videoAttached) {
+          triggerBlobDownload(state.camera.videoBlob, videoFilename);
+        }
+
+        btn.className = 'w-full sm:w-auto shrink-0 inline-flex items-center justify-center gap-2 px-7 py-3 rounded-xl bg-emerald-600 text-white text-sm font-bold shadow-sm cursor-default';
+        btnLabel.textContent = 'Terkirim';
+        el('send-status-pill').className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold';
+        el('send-status-pill-text').textContent = 'Berhasil Dikirim';
+        el('send-card-title').textContent = 'Hasil Psikotes Berhasil Dikirim';
+        el('send-card-desc').textContent = 'Terima kasih. Laporan hasil tes (PDF) dan rekaman aktivitas Anda sudah dikirim langsung ke pengawas.';
+        showToast('Hasil psikotes dan rekaman aktivitas berhasil dikirim!');
+      } catch (err) {
+        // Fallback: save the 1 PDF + 1 Video locally so data is never lost & allow retry
+        if (pdfPack && pdfPack.blob) {
+          triggerBlobDownload(pdfPack.blob, pdfPack.filename);
+        }
+        if (state.camera.videoBlob) {
+          setTimeout(() => triggerBlobDownload(state.camera.videoBlob, videoFilename), 350);
+        }
+        btn.disabled = false;
+        btnLabel.textContent = 'Coba Kirim Lagi';
+        el('send-status-pill').className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 text-xs font-bold';
+        el('send-status-pill-text').textContent = 'Koneksi Terkendala';
+        el('send-card-desc').textContent = 'Koneksi internet sedang terkendala. Salinan file PDF dan video telah diamankan di perangkat ini; silakan tekan Coba Kirim Lagi saat koneksi stabil.';
+        showToast('Koneksi terkendala. Salinan PDF & video diamankan otomatis.');
+      }
+    }
+
+    // ==================== EXAM ANTI-EXIT PROTECTION ====================
+    function requestFullscreenSafe() {
+      try {
+        const docEl = document.documentElement;
+        if (docEl.requestFullscreen && !document.fullscreenElement) {
+          const p = docEl.requestFullscreen();
+          if (p && typeof p.catch === 'function') p.catch(() => {});
+        }
+      } catch (e) {
+        // Ignore if blocked by browser/iframe policy
+      }
+    }
+
+    function exitFullscreenSafe() {
+      try {
+        if (document.fullscreenElement && document.exitFullscreen) {
+          const p = document.exitFullscreen();
+          if (p && typeof p.catch === 'function') p.catch(() => {});
+        }
+      } catch (e) {
+        // Ignore
+      }
+    }
+
+    function enableExamLock() {
+      state.examLocked = true;
+      document.body.classList.add('exam-locked');
+      try {
+        history.pushState({ examLock: true }, '', window.location.href);
+      } catch (e) {}
+      requestFullscreenSafe();
+      updateHeaderControls();
+    }
+
+    function disableExamLock() {
+      state.examLocked = false;
+      document.body.classList.remove('exam-locked');
+      el('modal-lock-warning').classList.add('hidden');
+      exitFullscreenSafe();
+      updateHeaderControls();
+    }
+
+    function recordViolation(reason) {
+      if (!state.examLocked) return;
+      const now = Date.now();
+      // Debounce duplicate events firing together (e.g. blur + visibilitychange)
+      if (now - state.lastViolationAt < 1500) return;
+      state.lastViolationAt = now;
+
+      const timeStr = new Date().toLocaleTimeString('id-ID', {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit'
+      });
+      state.violations.push({ time: timeStr, reason });
+      logActivity(`PELANGGARAN #${state.violations.length}: ${reason}`, 'violation');
+
+      el('modal-lock-reason').textContent = `${reason} (pukul ${timeStr}). Anda tidak diperbolehkan meninggalkan halaman tes selama pengerjaan soal berlangsung.`;
+      el('modal-lock-count').textContent = `${state.violations.length}x`;
+      el('modal-lock-warning').classList.remove('hidden');
+      updateHeaderControls();
+    }
+
+    window.addEventListener('beforeunload', (e) => {
+      if (!state.examLocked) return;
+      e.preventDefault();
+      e.returnValue = 'Ujian sedang berlangsung. Anda tidak dapat keluar sebelum menyelesaikan kedua sesi.';
+      return e.returnValue;
+    });
+
+    window.addEventListener('popstate', () => {
+      if (!state.examLocked) return;
+      try {
+        history.pushState({ examLock: true }, '', window.location.href);
+      } catch (e) {}
+      recordViolation('Upaya menekan tombol Kembali (Back) pada browser');
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && state.examLocked) {
+        recordViolation('Terdeteksi berpindah tab atau meninggalkan aplikasi');
+      }
+    });
+
+    window.addEventListener('blur', () => {
+      if (state.examLocked && el('modal-lock-warning').classList.contains('hidden')) {
+        recordViolation('Terdeteksi keluar dari jendela pengerjaan soal');
+      }
+    });
+
+    document.addEventListener('fullscreenchange', () => {
+      if (state.examLocked && !document.fullscreenElement) {
+        recordViolation('Terdeteksi keluar dari mode layar penuh (Fullscreen)');
+      }
+    });
+
+    document.addEventListener('contextmenu', (e) => {
+      if (state.examLocked) {
+        e.preventDefault();
+        showToast('Klik kanan dinonaktifkan selama pengerjaan soal.');
+      }
+    });
+
+    ['copy', 'cut', 'paste'].forEach((evt) => {
+      document.addEventListener(evt, (e) => {
+        if (state.examLocked) {
+          e.preventDefault();
+          showToast('Salin/tempel dinonaktifkan selama pengerjaan soal.');
+        }
+      });
+    });
+
+    // ==================== SESSION LAUNCHERS ====================
+    function beginSession(sessionType) {
+      state.activeSession = sessionType;
+      const sess = state[sessionType];
+      sess.currentIndex = 0;
+      sess.answers = {};
+      sess.completed = false;
+      sess.startTimeMs = Date.now();
+      sess.endTimeMs = null;
+
+      switchView('quiz');
+      const duration = sessionType === 'karakter' ? DURATION_KARAKTER_SEC : DURATION_HITUNGAN_SEC;
+      startSessionTimer(duration);
+      renderQuiz();
+    }
+
+    function launchLockedExam() {
+      el('modal-camera-error').classList.add('hidden');
+      enableExamLock();
+      logActivity(`Peserta ${state.participantName} (${state.participantRole}) memulai Sesi 1: Karakter (30 soal, 20 menit).`, 'ok');
+      beginSession('karakter');
+    }
+
+    async function startFlow() {
+      if (!validateIdentity()) return;
+      state.participantName = el('input-name').value.trim();
+      state.participantRole = el('input-role').value.trim();
+      state.runMode = 'both';
+      state.violations = [];
+      state.lastViolationAt = 0;
+      state.activityLogs = [];
+
+      // Reset both sessions when starting fresh from Start Screen
+      state.karakter.completed = false;
+      state.karakter.answers = {};
+      state.hitungan.completed = false;
+      state.hitungan.answers = {};
+
+      const camRes = await startCameraAndRecording();
+      if (!camRes.ok) {
+        el('modal-camera-error-text').textContent = `${camRes.reason} Kamera wajib diaktifkan sebelum soal dapat dibuka. Silakan izinkan akses kamera pada browser Anda lalu klik tombol di bawah.`;
+        el('modal-camera-error').classList.remove('hidden');
+        return;
+      }
+
+      launchLockedExam();
+    }
+
+    // ==================== QUIZ RENDERING (SHARED SESI 1 & SESI 2) ====================
+    function getActiveQuestionList() {
+      return state.activeSession === 'karakter' ? QUESTIONS : MATH_QUESTIONS;
+    }
+
+    function renderQuiz() {
+      const isKarakter = state.activeSession === 'karakter';
+      const qList = getActiveQuestionList();
+      const sess = state[state.activeSession];
+      const q = qList[sess.currentIndex];
+
+      const answeredCount = Object.keys(sess.answers).length;
+      const pct = Math.round((answeredCount / qList.length) * 100);
+
+      el('quiz-progress-text').textContent = `Terjawab ${answeredCount} dari ${qList.length} soal`;
+      el('quiz-progress-percent').textContent = `${pct}%`;
+      el('quiz-progress-percent').className = isKarakter ? 'text-indigo-600' : 'text-emerald-600';
+      el('quiz-progress-bar').style.width = `${pct}%`;
+      el('quiz-progress-bar').className = `h-full rounded-full transition-all duration-300 ${isKarakter ? 'bg-indigo-600' : 'bg-emerald-600'}`;
+
+      el('q-number-badge').textContent = `Soal ${sess.currentIndex + 1} / ${qList.length}`;
+      const catBadge = el('q-category-badge');
+      if (isKarakter) {
+        const dim = DIMENSIONS[q.dim];
+        catBadge.textContent = dim.name;
+        catBadge.className = `px-3 py-1 rounded-lg border text-xs font-semibold ${dim.bgClass}`;
+      } else {
+        const cat = MATH_CATEGORIES[q.cat];
+        catBadge.textContent = cat.name;
+        catBadge.className = `px-3 py-1 rounded-lg border text-xs font-semibold ${cat.bgClass}`;
+      }
+
+      el('q-participant-tag').textContent = `${state.participantName} • ${state.participantRole}`;
+      el('q-text').textContent = q.text;
+
+      // Render Options (tanpa poin / kunci jawaban)
+      const selectedOptIdx = sess.answers[q.id];
+      const optionsContainer = el('q-options');
+      optionsContainer.innerHTML = '';
+
+      const letters = ['A', 'B', 'C', 'D'];
+      q.options.forEach((opt, idx) => {
+        const optLabel = isKarakter ? opt.label : letters[idx];
+        const optText = isKarakter ? opt.text : opt;
+        const isSelected = selectedOptIdx === idx;
+        const activeBorder = isKarakter ? 'border-indigo-600 bg-indigo-50/70' : 'border-emerald-600 bg-emerald-50/70';
+        const hoverBorder = isKarakter ? 'hover:border-indigo-300' : 'hover:border-emerald-300';
+        const activePill = isKarakter ? 'bg-indigo-600 text-white' : 'bg-emerald-600 text-white';
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `option-card w-full text-left p-4 rounded-xl border-2 flex items-start gap-3.5 ${
+          isSelected
+            ? `${activeBorder} shadow-xs`
+            : `border-slate-200 bg-white ${hoverBorder} hover:bg-slate-50`
+        }`;
+
+        btn.innerHTML = `
+          <span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 mt-0.5 ${
+            isSelected ? activePill : 'bg-slate-100 text-slate-700'
+          }">${optLabel}</span>
+          <span class="text-sm text-slate-800 leading-relaxed flex-1 ${!isKarakter ? 'font-semibold' : ''}">${optText}</span>
+        `;
+
+        btn.addEventListener('click', () => {
+          const isChanged = sess.answers[q.id] !== undefined && sess.answers[q.id] !== idx;
+          sess.answers[q.id] = idx;
+          logActivity(`${isChanged ? 'Mengubah' : 'Memilih'} jawaban Soal ${q.id}`, 'answer');
+          saveProgressSafe();
+          renderQuiz();
+        });
+
+        optionsContainer.appendChild(btn);
+      });
+
+      // Prev / Next / Finish buttons
+      el('btn-prev').disabled = sess.currentIndex === 0;
+      const isLast = sess.currentIndex === qList.length - 1;
+      el('btn-next').classList.toggle('hidden', isLast);
+      el('btn-finish').classList.toggle('hidden', !isLast);
+
+      const willGoToSesi2 = state.runMode === 'both' && isKarakter && !state.hitungan.completed;
+      el('btn-finish-label').textContent = willGoToSesi2 ? 'Selesai Sesi 1 → Lanjut Sesi 2' : 'Selesai & Hitung Nilai';
+      el('btn-finish-sidebar-label').textContent = willGoToSesi2 ? 'Akhiri Sesi 1 → Sesi 2' : 'Akhiri Sesi & Lihat Hasil';
+
+      // Navigator Grid
+      el('nav-range-label').textContent = `1 – ${qList.length}`;
+      const navGrid = el('question-nav-grid');
+      navGrid.className = isKarakter ? 'grid grid-cols-6 gap-1.5' : 'grid grid-cols-5 gap-2';
+      navGrid.innerHTML = '';
+
+      qList.forEach((item, idx) => {
+        const ansIdx = sess.answers[item.id];
+        const isCurrent = idx === sess.currentIndex;
+        const isAnswered = ansIdx !== undefined;
+        const currentStyle = isKarakter
+          ? 'bg-indigo-600 text-white border-indigo-600 ring-2 ring-indigo-200'
+          : 'bg-emerald-600 text-white border-emerald-600 ring-2 ring-emerald-200';
+
+        const navBtn = document.createElement('button');
+        navBtn.type = 'button';
+        navBtn.className = `h-9 rounded-lg text-xs font-bold border transition-all flex items-center justify-center ${
+          isCurrent
+            ? currentStyle
+            : isAnswered
+            ? 'bg-emerald-50 text-emerald-800 border-emerald-300 hover:bg-emerald-100'
+            : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+        }`;
+
+        navBtn.textContent = String(idx + 1);
+        navBtn.addEventListener('click', () => {
+          sess.currentIndex = idx;
+          renderQuiz();
+        });
+
+        navGrid.appendChild(navBtn);
+      });
+    }
+
+    // ==================== COMPLETE SESSION & TRANSITION ====================
+    function tryFinishActiveSession() {
+      const qList = getActiveQuestionList();
+      const sess = state[state.activeSession];
+      const unanswered = qList.filter((q) => sess.answers[q.id] === undefined);
+
+      if (unanswered.length > 0) {
+        const nums = unanswered.map((q) => q.id).join(', ');
+        el('modal-unanswered-text').textContent = `Terdapat ${unanswered.length} soal yang belum Anda jawab (Nomor: ${nums}). Soal yang kosong akan bernilai 0. Ingin melengkapinya terlebih dahulu?`;
+        el('modal-confirm').classList.remove('hidden');
+        return;
+      }
+      completeActiveSession();
+    }
+
+    async function completeActiveSession() {
+      stopTimer();
+      el('modal-confirm').classList.add('hidden');
+      const sess = state[state.activeSession];
+      sess.endTimeMs = Date.now();
+      sess.completed = true;
+
+      const answeredCnt = Object.keys(sess.answers).length;
+      const totalQ = getActiveQuestionList().length;
+      logActivity(`Menyelesaikan ${state.activeSession === 'karakter' ? 'Sesi 1: Karakter' : 'Sesi 2: Hitungan'} (${answeredCnt}/${totalQ} soal terjawab).`, 'ok');
+
+      if (state.runMode === 'both' && state.activeSession === 'karakter' && !state.hitungan.completed) {
+        switchView('transition');
+        return;
+      }
+
+      disableExamLock();
+      await stopCameraAndFinalizeVideo();
+      state.activeResultTab = 'karakter';
+      renderAllResults();
+      switchView('result');
+    }
+
+    // ==================== SCORING HELPERS ====================
+    function computeDimensionScores() {
+      const scores = {};
+      Object.keys(DIMENSIONS).forEach((k) => {
+        scores[k] = 0;
+      });
+      QUESTIONS.forEach((q) => {
+        const ansIdx = state.karakter.answers[q.id];
+        if (ansIdx !== undefined && q.options[ansIdx]) {
+          scores[q.dim] += q.options[ansIdx].score;
+        }
+      });
+      return scores;
+    }
+
+    function computeMathStats() {
+      let correct = 0;
+      let wrong = 0;
+      let empty = 0;
+      const byCat = {};
+      Object.keys(MATH_CATEGORIES).forEach((k) => {
+        byCat[k] = { correct: 0, total: 0 };
+      });
+
+      MATH_QUESTIONS.forEach((q) => {
+        byCat[q.cat].total += 1;
+        const ansIdx = state.hitungan.answers[q.id];
+        if (ansIdx === undefined) {
+          empty += 1;
+        } else if (ansIdx === q.correctIndex) {
+          correct += 1;
+          byCat[q.cat].correct += 1;
+        } else {
+          wrong += 1;
+        }
+      });
+
+      const score = correct * MATH_POINTS_PER_Q;
+      const accuracy = Math.round((correct / MATH_QUESTIONS.length) * 100);
+      return { correct, wrong, empty, score, accuracy, byCat };
+    }
+
+    function getCharacterGrade(totalScore) {
+      if (totalScore >= 104) {
+        return {
+          label: 'Karakter Sangat Kuat (Teladan)',
+          badgeClass: 'bg-emerald-100 text-emerald-800',
+          title: 'Profil Staff Andal, Prinsipil & Berpotensi Berkembang Cepat',
+          desc: 'Anda menunjukkan konsistensi integritas, ketangguhan emosi, inisiatif operasional, dan kedisiplinan SOP yang sangat kuat pada dilema kerja harian yang sulit. Anda sangat dapat diandalkan bahkan tanpa pengawasan langsung.'
+        };
+      }
+      if (totalScore >= 84) {
+        return {
+          label: 'Karakter Baik & Stabil',
+          badgeClass: 'bg-blue-100 text-blue-800',
+          title: 'Profil Staff Solid & Siap Bekerja Dalam Tim',
+          desc: 'Secara umum Anda memiliki fondasi karakter kerja yang baik dan stabil di sebagian besar situasi operasional. Memperkuat konsistensi sikap di bawah tekanan tinggi dan ketegasan terhadap prosedur akan meningkatkan kinerja Anda lebih jauh.'
+        };
+      }
+      if (totalScore >= 64) {
+        return {
+          label: 'Karakter Berkembang',
+          badgeClass: 'bg-amber-100 text-amber-800',
+          title: 'Profil Staff Cukup Baik Namun Masih Situasional',
+          desc: 'Anda memiliki niat kerja yang positif, tetapi pada dilema yang melibatkan tekanan target, konflik rekan, atau celah SOP masih cenderung memilih jalan kompromi jangka pendek. Diperlukan penguatan disiplin dan komunikasi asertif.'
+        };
+      }
+      return {
+        label: 'Perlu Pembinaan Karakter',
+        badgeClass: 'bg-rose-100 text-rose-800',
+        title: 'Profil Karakter Membutuhkan Penguatan Dasar Kerja',
+        desc: 'Hasil menunjukkan respons masih sering defensif, menghindari tanggung jawab prosedur, atau mudah terpengaruh tekanan situasi. Disarankan pendampingan intensif pada aspek integritas, ketahanan emosi, dan disiplin kerja.'
+      };
+    }
+
+    function getMathGrade(score) {
+      if (score >= 85) {
+        return {
+          label: 'Kemampuan Numerik Sangat Baik',
+          badgeClass: 'bg-emerald-100 text-emerald-800',
+          title: 'Cepat, Teliti & Sangat Andal Dalam Hitungan Operasional',
+          desc: 'Anda memiliki ketajaman berhitung dan ketelitian angka yang sangat kuat di bawah batas waktu 10 menit. Sangat siap menangani tugas kasir, stok opname, diskon, maupun laporan angka.'
+        };
+      }
+      if (score >= 70) {
+        return {
+          label: 'Kemampuan Numerik Baik',
+          badgeClass: 'bg-blue-100 text-blue-800',
+          title: 'Akurasi Hitungan Stabil & Memenuhi Standar Staff',
+          desc: 'Kemampuan berhitung Anda sudah baik dan konsisten untuk kebutuhan operasional harian. Sedikit latihan pada soal persentase bertingkat atau deret angka akan meningkatkan kecepatan Anda.'
+        };
+      }
+      if (score >= 50) {
+        return {
+          label: 'Kemampuan Numerik Cukup',
+          badgeClass: 'bg-amber-100 text-amber-800',
+          title: 'Memahami Dasar Hitungan Namun Perlu Peningkatan Ketelitian',
+          desc: 'Anda mampu menyelesaikan sebagian soal dasar, namun akurasi masih menurun saat menghadapi batas waktu singkat atau soal cerita multi-langkah. Perlu latihan rutin dan pengecekan ulang angka.'
+        };
+      }
+      return {
+        label: 'Perlu Latihan Numerik',
+        badgeClass: 'bg-rose-100 text-rose-800',
+        title: 'Membutuhkan Penguatan Hitungan Dasar & Manajemen Waktu',
+        desc: 'Tingkat akurasi masih di bawah standar operasional yang aman untuk pekerjaan berbasis angka. Disarankan latihan bertahap pada aritmatika dasar, persentase harga, dan perhitungan stok.'
+      };
+    }
+
+    function getDimensionInsight(score) {
+      const pct = (score / MAX_PER_DIM) * 100;
+      if (pct >= 85) return 'Sangat menonjol — konsisten memilih tindakan paling matang di situasi sulit.';
+      if (pct >= 70) return 'Baik & stabil — mampu menjaga prinsip kerja dengan pendekatan seimbang.';
+      if (pct >= 50) return 'Cukup — masih sesekali berkompromi saat tekanan atau gesekan meningkat.';
+      return 'Perlu perhatian — disarankan menjadi prioritas utama pembinaan kerja.';
+    }
+
+    // ==================== RENDER RESULTS ====================
+    function switchResultTab(tabName) {
+      state.activeResultTab = tabName;
+      el('panel-res-karakter').classList.toggle('hidden', tabName !== 'karakter');
+      el('panel-res-hitungan').classList.toggle('hidden', tabName !== 'hitungan');
+
+      const tabK = el('tab-res-karakter');
+      const tabH = el('tab-res-hitungan');
+      if (tabName === 'karakter') {
+        tabK.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-colors bg-indigo-600 text-white';
+        tabH.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-colors bg-white text-slate-600 border border-slate-200 hover:bg-slate-50';
+      } else {
+        tabH.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-colors bg-emerald-600 text-white';
+        tabK.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-colors bg-white text-slate-600 border border-slate-200 hover:bg-slate-50';
+      }
+    }
+
+    function renderAllResults() {
+      const bothDone = state.karakter.completed && state.hitungan.completed;
+      const dateStr = new Date().toLocaleDateString('id-ID', {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric'
+      });
+      el('res-meta').textContent = `${state.participantName} • ${state.participantRole} • ${dateStr}`;
+      resetSendCardUI();
+
+
+
+      // Combined banner & tabs
+      el('res-combined-banner').classList.toggle('hidden', !bothDone);
+      el('res-session-tabs').classList.toggle('hidden', !bothDone);
+
+      let s1Scale100 = 0;
+      let s1Total = 0;
+      if (state.karakter.completed) {
+        const dimScores = computeDimensionScores();
+        s1Total = Object.values(dimScores).reduce((a, b) => a + b, 0);
+        s1Scale100 = Math.round((s1Total / MAX_TOTAL_SCORE) * 100);
+        renderKarakterResults(dimScores, s1Total, s1Scale100);
+      }
+
+      let mathStats = null;
+      if (state.hitungan.completed) {
+        mathStats = computeMathStats();
+        renderMathResults(mathStats);
+      }
+
+      if (bothDone && mathStats) {
+        const avg = Math.round((s1Scale100 + mathStats.score) / 2);
+        el('comb-s1-score').textContent = `${s1Scale100} / 100`;
+        el('comb-s1-sub').textContent = `${s1Total} / ${MAX_TOTAL_SCORE} poin • ${formatDuration(state.karakter.endTimeMs - state.karakter.startTimeMs)}`;
+        el('comb-s2-score').textContent = `${mathStats.score} / 100`;
+        el('comb-s2-sub').textContent = `${mathStats.correct} dari ${MATH_QUESTIONS.length} benar • ${formatDuration(state.hitungan.endTimeMs - state.hitungan.startTimeMs)}`;
+        el('comb-avg-score').textContent = `${avg} / 100`;
+      }
+
+      // Show active panel
+      if (bothDone) {
+        switchResultTab(state.activeResultTab);
+      } else if (state.hitungan.completed) {
+        switchResultTab('hitungan');
+      } else {
+        switchResultTab('karakter');
+      }
+    }
+
+    function renderKarakterResults(dimScores, totalScore, scale100) {
+      const grade = getCharacterGrade(totalScore);
+
+      el('res-total-score').textContent = totalScore;
+      el('res-percent-score').textContent = `${scale100} / 100`;
+      const gradeBadge = el('res-grade-badge');
+      gradeBadge.textContent = grade.label;
+      gradeBadge.className = `px-3 py-1 rounded-full text-xs font-bold ${grade.badgeClass}`;
+      el('res-title').textContent = grade.title;
+      el('res-description').textContent = grade.desc;
+
+      const sortedDims = Object.values(DIMENSIONS).sort((a, b) => dimScores[b.id] - dimScores[a.id]);
+      const strongest = sortedDims[0];
+      const weakest = sortedDims[sortedDims.length - 1];
+      el('res-dominant-badge').textContent = `Kekuatan Utama: ${strongest.short}`;
+      el('res-strength').textContent = `${strongest.name} (${dimScores[strongest.id]} / ${MAX_PER_DIM} poin)`;
+      el('res-growth').textContent = `${weakest.name} (${dimScores[weakest.id]} / ${MAX_PER_DIM} poin)`;
+
+      const breakdownEl = el('dimension-breakdown');
+      breakdownEl.innerHTML = '';
+      Object.values(DIMENSIONS).forEach((dim) => {
+        const sc = dimScores[dim.id];
+        const pct = Math.round((sc / dim.maxScore) * 100);
+        const item = document.createElement('div');
+        item.className = 'space-y-1.5';
+        item.innerHTML = `
+          <div class="flex items-center justify-between text-sm">
+            <span class="font-semibold text-slate-800">${dim.name}</span>
+            <span class="font-bold text-slate-900 tabular-nums">${sc} / ${dim.maxScore} <span class="text-xs font-medium text-slate-500">(${pct}%)</span></span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+            <div class="h-full rounded-full ${dim.barClass}" style="width: ${pct}%"></div>
+          </div>
+          <p class="text-xs text-slate-500">${getDimensionInsight(sc)}</p>
+        `;
+        breakdownEl.appendChild(item);
+      });
+
+      if (state.radarChart) {
+        state.radarChart.destroy();
+      }
+      const ctx = el('radar-chart').getContext('2d');
+      state.radarChart = new Chart(ctx, {
+        type: 'radar',
+        data: {
+          labels: Object.values(DIMENSIONS).map((d) => d.short),
+          datasets: [
+            {
+              label: `Skor Karakter (Maks ${MAX_PER_DIM})`,
+              data: Object.values(DIMENSIONS).map((d) => dimScores[d.id]),
+              fill: true,
+              backgroundColor: 'rgba(79, 70, 229, 0.18)',
+              borderColor: '#4f46e5',
+              pointBackgroundColor: '#4f46e5',
+              pointBorderColor: '#ffffff',
+              borderWidth: 2
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            r: {
+              min: 0,
+              max: MAX_PER_DIM,
+              ticks: { stepSize: 6, backdropColor: 'transparent', color: '#64748b', font: { size: 11 } },
+              pointLabels: { color: '#1e293b', font: { size: 12, weight: '600' } },
+              grid: { color: '#e2e8f0' },
+              angleLines: { color: '#e2e8f0' }
+            }
+          },
+          plugins: { legend: { display: false } }
+        }
+      });
+
+      renderQuestionTable();
+    }
+
+    function renderQuestionTable() {
+      const tbody = el('result-question-table');
+      tbody.innerHTML = '';
+
+      const filtered = state.karakter.filterDim === 'all'
+        ? QUESTIONS
+        : QUESTIONS.filter((q) => q.dim === state.karakter.filterDim);
+
+      filtered.forEach((q) => {
+        const dim = DIMENSIONS[q.dim];
+        const ansIdx = state.karakter.answers[q.id];
+        const chosen = ansIdx !== undefined ? q.options[ansIdx] : null;
+        const pts = chosen ? chosen.score : 0;
+
+        let badgeClass = 'bg-slate-100 text-slate-600';
+        if (pts === 4) badgeClass = 'bg-emerald-100 text-emerald-800';
+        else if (pts === 3) badgeClass = 'bg-blue-100 text-blue-800';
+        else if (pts === 2) badgeClass = 'bg-amber-100 text-amber-800';
+        else if (pts === 1) badgeClass = 'bg-rose-100 text-rose-800';
+
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50/70 align-middle';
+        tr.innerHTML = `
+          <td class="py-3 px-4 text-center font-bold text-slate-700">${q.id}</td>
+          <td class="py-3 px-4">
+            <span class="inline-block px-2.5 py-1 rounded-lg border text-xs font-semibold ${dim.bgClass}">${dim.name}</span>
+          </td>
+          <td class="py-3 px-4 text-center">
+            ${
+              chosen
+                ? `<span class="text-xs font-semibold text-emerald-700">Terjawab</span>`
+                : `<span class="text-xs font-semibold text-slate-400">Kosong</span>`
+            }
+          </td>
+          <td class="py-3 px-4 text-center">
+            <span class="inline-flex items-center justify-center px-2.5 py-1 rounded-lg text-xs font-extrabold tabular-nums ${badgeClass}">
+              ${pts} / 4
+            </span>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderMathResults(stats) {
+      const grade = getMathGrade(stats.score);
+
+      el('math-total-score').textContent = stats.score;
+      el('math-accuracy').textContent = `${stats.accuracy}%`;
+      const badge = el('math-grade-badge');
+      badge.textContent = grade.label;
+      badge.className = `px-3 py-1 rounded-full text-xs font-bold ${grade.badgeClass}`;
+      el('math-duration-badge').textContent = `Durasi: ${formatDuration(state.hitungan.endTimeMs - state.hitungan.startTimeMs)}`;
+      el('math-title').textContent = grade.title;
+      el('math-description').textContent = grade.desc;
+
+      el('math-count-correct').textContent = stats.correct;
+      el('math-count-wrong').textContent = stats.wrong;
+      el('math-count-empty').textContent = stats.empty;
+
+      // Category breakdown bars
+      const catEl = el('math-category-breakdown');
+      catEl.innerHTML = '';
+      const catPctList = [];
+      const catLabels = [];
+
+      Object.values(MATH_CATEGORIES).forEach((cat) => {
+        const c = stats.byCat[cat.id];
+        const pct = c.total > 0 ? Math.round((c.correct / c.total) * 100) : 0;
+        catLabels.push(cat.short);
+        catPctList.push(pct);
+
+        const div = document.createElement('div');
+        div.className = 'space-y-1.5';
+        div.innerHTML = `
+          <div class="flex items-center justify-between text-sm">
+            <span class="font-semibold text-slate-800">${cat.name}</span>
+            <span class="font-bold text-slate-900 tabular-nums">${c.correct} / ${c.total} benar <span class="text-xs font-medium text-slate-500">(${pct}%)</span></span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+            <div class="h-full rounded-full ${cat.barClass}" style="width: ${pct}%"></div>
+          </div>
+        `;
+        catEl.appendChild(div);
+      });
+
+      if (state.mathBarChart) {
+        state.mathBarChart.destroy();
+      }
+      const ctx = el('math-bar-chart').getContext('2d');
+      state.mathBarChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: catLabels,
+          datasets: [
+            {
+              label: 'Akurasi (%)',
+              data: catPctList,
+              backgroundColor: ['#2563eb', '#059669', '#f59e0b', '#9333ea'],
+              borderRadius: 8,
+              maxBarThickness: 44
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: {
+              min: 0,
+              max: 100,
+              ticks: { stepSize: 25, callback: (v) => v + '%', color: '#64748b' },
+              grid: { color: '#e2e8f0' }
+            },
+            x: {
+              ticks: { color: '#1e293b', font: { weight: '600' } },
+              grid: { display: false }
+            }
+          },
+          plugins: { legend: { display: false } }
+        }
+      });
+
+      renderMathTable();
+    }
+
+    function renderMathTable() {
+      const tbody = el('result-math-table');
+      tbody.innerHTML = '';
+      const letters = ['A', 'B', 'C', 'D'];
+
+      const filtered = state.hitungan.filterCat === 'all'
+        ? MATH_QUESTIONS
+        : MATH_QUESTIONS.filter((q) => q.cat === state.hitungan.filterCat);
+
+      filtered.forEach((q) => {
+        const cat = MATH_CATEGORIES[q.cat];
+        const ansIdx = state.hitungan.answers[q.id];
+        const isAnswered = ansIdx !== undefined;
+        const isCorrect = isAnswered && ansIdx === q.correctIndex;
+        const pts = isCorrect ? MATH_POINTS_PER_Q : 0;
+
+        const statusBadge = isCorrect
+          ? `<span class="inline-flex items-center justify-center px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Benar</span>`
+          : isAnswered
+          ? `<span class="inline-flex items-center justify-center px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200">Salah</span>`
+          : `<span class="inline-flex items-center justify-center px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-500 border border-slate-200">Kosong</span>`;
+
+        const ptsBadge = isCorrect
+          ? `<span class="inline-flex items-center justify-center px-2.5 py-1 rounded-lg text-xs font-extrabold tabular-nums bg-emerald-100 text-emerald-800">+5 / 5</span>`
+          : `<span class="inline-flex items-center justify-center px-2.5 py-1 rounded-lg text-xs font-extrabold tabular-nums bg-slate-100 text-slate-600">0 / 5</span>`;
+
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50/70 align-middle';
+        tr.innerHTML = `
+          <td class="py-3 px-4 text-center font-bold text-slate-700">${q.id}</td>
+          <td class="py-3 px-4">
+            <span class="inline-block px-2.5 py-1 rounded-lg border text-xs font-semibold ${cat.bgClass}">${cat.name}</span>
+          </td>
+          <td class="py-3 px-4 text-center">${statusBadge}</td>
+          <td class="py-3 px-4 text-center">${ptsBadge}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // ==================== STORAGE & EXPORT ====================
+    function saveProgressSafe() {
+      try {
+        localStorage.setItem(
+          'psikotes_staff_terpadu_state',
+          JSON.stringify({
+            participantName: state.participantName,
+            participantRole: state.participantRole,
+            karakterAnswers: state.karakter.answers,
+            hitunganAnswers: state.hitungan.answers
+          })
+        );
+      } catch (e) {
+        // Ignore storage errors in sandboxed iframes
+      }
+    }
+
+    function clearProgressSafe() {
+      try {
+        localStorage.removeItem('psikotes_staff_terpadu_state');
+      } catch (e) {
+        // Ignore
+      }
+    }
+
+    function copySummaryText() {
+      const lines = [
+        `HASIL PSIKOTES STAFF TERPADU`,
+        `Peserta: ${state.participantName}`,
+        `Posisi: ${state.participantRole}`,
+        `Pelanggaran Keluar Layar: ${state.violations.length}x`,
+        ``
+      ];
+
+      if (state.karakter.completed) {
+        const dimScores = computeDimensionScores();
+        const total = Object.values(dimScores).reduce((a, b) => a + b, 0);
+        const scale100 = Math.round((total / MAX_TOTAL_SCORE) * 100);
+        const grade = getCharacterGrade(total);
+        lines.push(`=== SESI 1: PSIKOTES KARAKTER (30 SOAL) ===`);
+        lines.push(`Skor: ${total} / ${MAX_TOTAL_SCORE} (Skala 100: ${scale100}) — ${grade.label}`);
+        Object.values(DIMENSIONS).forEach((d) => {
+          lines.push(`- ${d.name}: ${dimScores[d.id]} / ${MAX_PER_DIM}`);
+        });
+        lines.push(``);
+      }
+
+      if (state.hitungan.completed) {
+        const ms = computeMathStats();
+        const mGrade = getMathGrade(ms.score);
+        lines.push(`=== SESI 2: TES HITUNGAN (20 SOAL) ===`);
+        lines.push(`Skor: ${ms.score} / 100 (Benar: ${ms.correct}, Salah: ${ms.wrong}, Kosong: ${ms.empty}) — ${mGrade.label}`);
+        Object.values(MATH_CATEGORIES).forEach((c) => {
+          const st = ms.byCat[c.id];
+          lines.push(`- ${c.name}: ${st.correct} / ${st.total} benar`);
+        });
+      }
+
+      const text = lines.join('\n');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(
+          () => showToast('Ringkasan hasil berhasil disalin ke clipboard!'),
+          () => fallbackCopy(text)
+        );
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Ringkasan hasil berhasil disalin!');
+      } catch (e) {
+        showToast('Gagal menyalin otomatis. Silakan gunakan tombol Unduh CSV.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function exportCSV() {
+      const letters = ['A', 'B', 'C', 'D'];
+      const rows = [
+        ['Peserta', state.participantName, 'Posisi', state.participantRole],
+        ['Pelanggaran Keluar Layar', `${state.violations.length}x`, 'Catatan', state.violations.length ? state.violations.map((v) => `${v.time} (${v.reason})`).join('; ') : 'Fokus Penuh']
+      ];
+
+      if (state.karakter.completed) {
+        rows.push(['', '', '', '']);
+        rows.push(['SESI 1: PSIKOTES KARAKTER (30 SOAL)', '', '', '']);
+        rows.push(['No Soal', 'Aspek Karakter', 'Status', 'Nilai (1-4)']);
+        let totalK = 0;
+        QUESTIONS.forEach((q) => {
+          const idx = state.karakter.answers[q.id];
+          const opt = idx !== undefined ? q.options[idx] : null;
+          const pts = opt ? opt.score : 0;
+          totalK += pts;
+          rows.push([
+            q.id,
+            DIMENSIONS[q.dim].name,
+            opt ? 'Terjawab' : 'Kosong',
+            pts
+          ]);
+        });
+        rows.push(['', '', `TOTAL SKOR KARAKTER (MAKS ${MAX_TOTAL_SCORE})`, totalK]);
+      }
+
+      if (state.hitungan.completed) {
+        rows.push(['', '', '', '']);
+        rows.push(['SESI 2: TES HITUNGAN (20 SOAL)', '', '', '']);
+        rows.push(['No Soal', 'Kategori', 'Status', 'Nilai (0/5)']);
+        const ms = computeMathStats();
+        MATH_QUESTIONS.forEach((q) => {
+          const idx = state.hitungan.answers[q.id];
+          const isAns = idx !== undefined;
+          const isOk = isAns && idx === q.correctIndex;
+          rows.push([
+            q.id,
+            MATH_CATEGORIES[q.cat].name,
+            isOk ? 'Benar' : isAns ? 'Salah' : 'Kosong',
+            isOk ? MATH_POINTS_PER_Q : 0
+          ]);
+        });
+        rows.push(['', '', 'TOTAL SKOR HITUNGAN (MAKS 100)', ms.score]);
+      }
+
+      const csvContent = rows
+        .map((r) => r.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(','))
+        .join('\n');
+
+      const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      const safeName = state.participantName.toLowerCase().replace(/[^a-z0-9]+/g, '_');
+      a.download = `hasil_psikotes_staff_${safeName}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('File CSV hasil psikotes berhasil diunduh!');
+    }
+
+    // ==================== EVENT LISTENERS ====================
+    el('input-name').addEventListener('input', () => {
+      if (el('input-name').value.trim()) {
+        el('error-name').classList.add('hidden');
+        el('input-name').classList.remove('border-rose-500', 'ring-1', 'ring-rose-400');
+        el('input-name').classList.add('border-slate-300');
+      }
+    });
+
+    el('input-role').addEventListener('input', () => {
+      if (el('input-role').value.trim()) {
+        el('error-role').classList.add('hidden');
+        el('input-role').classList.remove('border-rose-500', 'ring-1', 'ring-rose-400');
+        el('input-role').classList.add('border-slate-300');
+      }
+    });
+
+    el('btn-start-quiz').addEventListener('click', () => startFlow());
+    el('btn-begin-sesi2').addEventListener('click', () => {
+      requestFullscreenSafe();
+      logActivity('Memulai Sesi 2: Tes Hitungan & Numerik (20 soal, 10 menit).', 'ok');
+      beginSession('hitungan');
+    });
+
+    el('btn-modal-cam-close').addEventListener('click', () => {
+      el('modal-camera-error').classList.add('hidden');
+    });
+
+    el('btn-modal-cam-retry').addEventListener('click', async () => {
+      const res = await startCameraAndRecording();
+      if (res.ok) {
+        launchLockedExam();
+      } else {
+        showToast('Kamera wajib diaktifkan. Periksa izin kamera pada browser Anda.');
+      }
+    });
+
+    el('btn-retry-cam-inline').addEventListener('click', async () => {
+      const res = await startCameraAndRecording();
+      if (res.ok) {
+        showToast('Kamera berhasil diaktifkan kembali!');
+      } else {
+        showToast('Akses kamera ditolak. Wajib izinkan kamera.');
+      }
+    });
+
+    el('btn-send-report').addEventListener('click', sendReportPackage);
+
+    el('btn-modal-lock-resume').addEventListener('click', () => {
+      el('modal-lock-warning').classList.add('hidden');
+      requestFullscreenSafe();
+    });
+
+    el('btn-prev').addEventListener('click', () => {
+      const sess = state[state.activeSession];
+      if (sess.currentIndex > 0) {
+        sess.currentIndex -= 1;
+        renderQuiz();
+      }
+    });
+
+    el('btn-next').addEventListener('click', () => {
+      const qList = getActiveQuestionList();
+      const sess = state[state.activeSession];
+      if (sess.currentIndex < qList.length - 1) {
+        sess.currentIndex += 1;
+        renderQuiz();
+      }
+    });
+
+    el('btn-finish').addEventListener('click', tryFinishActiveSession);
+    el('btn-finish-sidebar').addEventListener('click', tryFinishActiveSession);
+
+    el('btn-modal-go-unanswered').addEventListener('click', () => {
+      el('modal-confirm').classList.add('hidden');
+      const qList = getActiveQuestionList();
+      const sess = state[state.activeSession];
+      const firstUnansweredIdx = qList.findIndex((q) => sess.answers[q.id] === undefined);
+      if (firstUnansweredIdx !== -1) {
+        sess.currentIndex = firstUnansweredIdx;
+        renderQuiz();
+      }
+    });
+
+    el('btn-modal-force-finish').addEventListener('click', completeActiveSession);
+
+    el('tab-res-karakter').addEventListener('click', () => switchResultTab('karakter'));
+    el('tab-res-hitungan').addEventListener('click', () => switchResultTab('hitungan'));
+
+    el('filter-dimension').addEventListener('change', (e) => {
+      state.karakter.filterDim = e.target.value;
+      renderQuestionTable();
+    });
+
+    el('filter-math-cat').addEventListener('change', (e) => {
+      state.hitungan.filterCat = e.target.value;
+      renderMathTable();
+    });
+
+    el('btn-copy-result').addEventListener('click', copySummaryText);
+    el('btn-export-csv').addEventListener('click', exportCSV);
+    el('btn-print').addEventListener('click', () => window.print());
+
+    el('btn-retake').addEventListener('click', () => {
+      stopTimer();
+      disableExamLock();
+      stopCameraAndFinalizeVideo();
+      clearProgressSafe();
+      state.karakter.completed = false;
+      state.karakter.answers = {};
+      state.karakter.currentIndex = 0;
+      state.karakter.filterDim = 'all';
+      state.hitungan.completed = false;
+      state.hitungan.answers = {};
+      state.hitungan.currentIndex = 0;
+      state.hitungan.filterCat = 'all';
+      el('filter-dimension').value = 'all';
+      el('filter-math-cat').value = 'all';
+      switchView('start');
+    });
+
+    // Keyboard protection & shortcuts during quiz
+    document.addEventListener('keydown', (e) => {
+      if (state.examLocked) {
+        const isReload = e.key === 'F5' || ((e.ctrlKey || e.metaKey) && ['r', 'w', 'c', 'v', 'x', 'u', 'p'].includes(e.key.toLowerCase()));
+        const isBackNav = e.altKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight');
+        if (isReload || isBackNav) {
+          e.preventDefault();
+          showToast('Pintasan keluar/muat ulang dinonaktifkan selama ujian.');
+          return;
+        }
+      }
+      if (state.view !== 'quiz') return;
+      if (!el('modal-confirm').classList.contains('hidden')) return;
+      if (!el('modal-lock-warning').classList.contains('hidden')) return;
+
+      const qList = getActiveQuestionList();
+      const sess = state[state.activeSession];
+      const key = e.key.toLowerCase();
+      const map = { a: 0, b: 1, c: 2, d: 3, '1': 0, '2': 1, '3': 2, '4': 3 };
+
+      if (map[key] !== undefined) {
+        const q = qList[sess.currentIndex];
+        sess.answers[q.id] = map[key];
+        saveProgressSafe();
+        renderQuiz();
+      } else if (e.key === 'ArrowRight' && sess.currentIndex < qList.length - 1) {
+        sess.currentIndex += 1;
+        renderQuiz();
+      } else if (e.key === 'ArrowLeft' && sess.currentIndex > 0) {
+        sess.currentIndex -= 1;
+        renderQuiz();
+      }
+    });
+
+    // Init
+    window.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) {
+        window.lucide.createIcons();
+      }
+      updateHeaderControls();
+    });
+  </script>
+</body>
+</html>
